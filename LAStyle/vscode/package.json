@@ -1,0 +1,41 @@
+{
+  "name": "lastyle",
+  "displayName": "LAStyle UI",
+  "description": "LAStyle UI: archivos .lastyle con todo el soporte de CSS",
+  "version": "0.1.0",
+  "publisher": "lastyle-local",
+  "engines": {
+    "vscode": "^1.75.0"
+  },
+  "categories": [
+    "Programming Languages"
+  ],
+  "contributes": {
+    "configurationDefaults": {
+      "files.associations": {
+        "*.lastyle": "css"
+      }
+    },
+    "languages": [
+      {
+        "id": "lastyle",
+        "aliases": [
+          "LAStyle UI",
+          "LAStyle"
+        ],
+        "extensions": [
+          ".lastyle"
+        ]
+      }
+    ],
+    "grammars": [
+      {
+        "language": "lastyle",
+        "scopeName": "source.lastyle",
+        "path": "./syntaxes/lastyle.tmLanguage.json"
+      }
+    ]
+  },
+  "license": "MIT",
+  "author": "Jhgv049"
+}

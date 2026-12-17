@@ -1,0 +1,31 @@
+/* Es CSS normal, guardado como .lastyle */
+:root { --acento: #7c5cff; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, #14142b, #2b1b4d);
+  font-family: system-ui, sans-serif;
+}
+
+.tarjeta {
+  padding: 32px 48px;
+  border-radius: 20px;
+  background: white;
+  text-align: center;
+  box-shadow: 0 20px 50px rgb(0 0 0 / 35%);
+}
+
+button {
+  padding: 10px 24px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--acento);
+  color: white;
+  cursor: pointer;
+  transition: transform .15s;
+}
+
+button:hover { transform: scale(1.08); }

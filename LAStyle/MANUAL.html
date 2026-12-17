@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manual de LAStyle UI</title>
+<style>
+  :root { --acento: #7c5cff; --suave: #f3f0ff; --texto: #1d1b2e; --gris: #5d5a72; --borde: #e3def7; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", system-ui, sans-serif; color: var(--texto); background: #faf9ff; line-height: 1.6; font-size: 16px; }
+  header { background: linear-gradient(135deg, #14142b, #3b2470); color: white; padding: 48px 24px 40px; text-align: center; }
+  header h1 { margin: 0 0 8px; font-size: 2.4rem; }
+  header p { margin: 0; opacity: .85; }
+  .contenedor { display: grid; grid-template-columns: 240px 1fr; gap: 32px; max-width: 1100px; margin: 0 auto; padding: 32px 24px 64px; }
+  nav { position: sticky; top: 16px; align-self: start; background: white; border: 1px solid var(--borde); border-radius: 14px; padding: 16px; font-size: .92rem; }
+  nav strong { display: block; margin-bottom: 8px; }
+  nav a { display: block; padding: 4px 8px; border-radius: 8px; color: var(--gris); text-decoration: none; }
+  nav a:hover { background: var(--suave); color: var(--acento); }
+  main section { background: white; border: 1px solid var(--borde); border-radius: 16px; padding: 24px 28px; margin-bottom: 24px; }
+  h2 { margin-top: 0; color: var(--acento); }
+  h3 { margin-bottom: 4px; }
+  code { background: var(--suave); padding: 1px 6px; border-radius: 6px; font-family: Consolas, monospace; font-size: .93em; }
+  pre { background: #1d1b2e; color: #f1eeff; padding: 14px 16px; border-radius: 10px; overflow-x: auto; font-family: Consolas, monospace; font-size: .92rem; }
+  pre code { background: none; padding: 0; color: inherit; }
+  ol li, ul li { margin-bottom: 6px; }
+  .aviso { background: #fff7e6; border-left: 4px solid #f5a623; padding: 10px 14px; border-radius: 8px; margin: 12px 0; }
+  .ok { background: #ecfbf1; border-left: 4px solid #2bb673; padding: 10px 14px; border-radius: 8px; margin: 12px 0; }
+  .tecla { display: inline-block; border: 1px solid #c9c3e6; border-bottom-width: 3px; border-radius: 6px; padding: 0 6px; font-size: .88em; background: white; }
+  table { border-collapse: collapse; width: 100%; font-size: .95rem; }
+  td code { white-space: nowrap; }
+  a { color: var(--acento); }
+  td, th { border-bottom: 1px solid var(--borde); padding: 8px; text-align: left; vertical-align: top; }
+  th { background: var(--suave); }
+  @media (max-width: 800px) { .contenedor { grid-template-columns: 1fr; } nav { position: static; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>LAStyle UI</h1>
+  <p>Manual de instrucciones: CSS de verdad para programas en Python y C++</p>
+</header>
+
+<div class="contenedor">
+<nav>
+  <strong>Contenido</strong>
+  <a href="#que-es">1. Qué es</a>
+  <a href="#terminal">2. Cómo usar la terminal</a>
+  <a href="#python-instalar">3. Instalar Python</a>
+  <a href="#lastyle-instalar">4. Instalar LAStyle UI</a>
+  <a href="#primer-programa">5. Tu primer programa</a>
+  <a href="#css">6. Usar CSS</a>
+  <a href="#vscode">7. Plugin de VS Code</a>
+  <a href="#intellij">8. Plugin de IntelliJ IDEA</a>
+  <a href="#claude">9. Plugin de Claude Code</a>
+  <a href="#cpp">10. Usarlo en C++</a>
+  <a href="#errores">11. Errores comunes</a>
+  <a href="#limites">12. Límites</a>
+  <a href="#licencias">13. Licencias</a>
+</nav>
+
+<main>
+
+<section id="que-es">
+  <h2>1. Qué es LAStyle UI</h2>
+  <p>LAStyle UI te permite crear ventanas con botones, textos y cajas desde <strong>Python</strong> o <strong>C++</strong>, y darles estilo con <strong>CSS normal</strong>, el mismo que se usa en las páginas web.</p>
+  <ul>
+    <li>Los archivos de estilo terminan en <code>.lastyle</code>, pero por dentro son CSS de siempre.</li>
+    <li>No hace falta escribir HTML: los elementos se crean con código.</li>
+    <li>En Windows, lo dibuja el motor de Microsoft Edge, así que el CSS funciona igual que en una página web.</li>
+  </ul>
+  <h3>Qué hay en la carpeta</h3>
+  <table>
+    <tr><th>Carpeta o archivo</th><th>Para qué sirve</th></tr>
+    <tr><td><code>python</code></td><td>La librería para Python.</td></tr>
+    <tr><td><code>cpp</code></td><td>La librería para C++.</td></tr>
+    <tr><td><code>dist</code></td><td>El paquete de Python listo para instalar (<code>.whl</code>).</td></tr>
+    <tr><td><code>ejemplos</code></td><td>Programas de ejemplo y un archivo <code>.lastyle</code>.</td></tr>
+    <tr><td><code>vscode</code></td><td>La extensión para Visual Studio Code.</td></tr>
+    <tr><td><code>intellij</code></td><td>El plugin para IntelliJ IDEA.</td></tr>
+    <tr><td><code>claude-plugin</code></td><td>El plugin para Claude Code.</td></tr>
+    <tr><td><code>LICENSE</code> y <code>LICENCIAS-TERCEROS.txt</code></td><td>Las licencias. No las borres si repartes LAStyle UI.</td></tr>
+  </table>
+</section>
+
+<section id="terminal">
+  <h2>2. Cómo usar la terminal</h2>
+  <p>Muchos pasos se hacen escribiendo comandos en una <strong>terminal</strong>, una ventana donde escribes órdenes.</p>
+  <h3>Abrir una terminal en una carpeta</h3>
+  <ol>
+    <li>Abre la carpeta en el Explorador de archivos (por ejemplo, <code>LAStyle</code>).</li>
+    <li>Haz clic en la barra de direcciones de arriba, borra lo que hay, escribe <code>cmd</code> y pulsa <span class="tecla">Enter</span>.</li>
+  </ol>
+  <p>También puedes usar la terminal de VS Code: menú <strong>Terminal &gt; New Terminal</strong>.</p>
+  <h3>Reglas importantes</h3>
+  <ul>
+    <li>Escribe <strong>un comando cada vez</strong> y pulsa <span class="tecla">Enter</span> después de cada uno.</li>
+    <li>Espera a que termine antes de escribir el siguiente.</li>
+    <li>El texto que aparece al principio de la línea, como <code>PS C:\Users\nombre&gt;</code> o <code>C:\LAStyle&gt;</code>, <strong>no se escribe</strong>. Solo indica en qué carpeta estás.</li>
+    <li>Si aparece <code>&gt;&gt;</code> y la terminal parece atascada, pulsa <span class="tecla">Ctrl</span> + <span class="tecla">C</span>.</li>
+  </ul>
+  <p>Para moverte a otra carpeta, usa <code>cd</code> seguido de la ruta. Por ejemplo:</p>
+  <pre><code>cd C:\Claude\LAStyle</code></pre>
+  <p class="aviso">En este manual, <code>C:\Claude\LAStyle</code> es un ejemplo. Si guardaste LAStyle UI en otra carpeta, usa esa ruta.</p>
+</section>
+
+<section id="python-instalar">
+  <h2>3. Instalar Python</h2>
+  <p>Primero comprueba si ya lo tienes. En la terminal escribe:</p>
+  <pre><code>python --version</code></pre>
+  <div class="ok">Si responde algo como <code>Python 3.13.1</code>, ya lo tienes. Pasa al paso 4.</div>
+  <p>Si dice <em>"Python was not found"</em>, que no se reconoce el comando, o se abre la Microsoft Store, instálalo de una de estas formas:</p>
+  <h3>Opción A: Microsoft Store (la más fácil)</h3>
+  <ol>
+    <li>En la terminal escribe <code>python</code> y pulsa <span class="tecla">Enter</span>. Se abrirá la Microsoft Store.</li>
+    <li>Pulsa <strong>Obtener</strong> y espera a que termine.</li>
+  </ol>
+  <h3>Opción B: python.org</h3>
+  <ol>
+    <li>Entra en <strong>python.org/downloads</strong> y pulsa <strong>Download Python</strong>.</li>
+    <li>Abre el instalador y, <strong>antes de nada</strong>, marca abajo la casilla <strong>"Add python.exe to PATH"</strong>.</li>
+    <li>Pulsa <strong>Install Now</strong>.</li>
+  </ol>
+  <p class="aviso"><strong>Después de instalar Python, cierra todas las terminales y VS Code, y vuelve a abrirlos.</strong> Si no, seguirán sin encontrar Python.</p>
+  <p class="aviso">La extensión "Python" de VS Code <strong>no es Python</strong>: solo ayuda a escribir el código. Python se instala aparte, como se explica aquí. El Python que trae Blender tampoco sirve.</p>
+</section>
+
+<section id="lastyle-instalar">
+  <h2>4. Instalar LAStyle UI</h2>
+  <p>En una terminal, ve a la carpeta de LAStyle UI e instala el paquete:</p>
+  <pre><code>cd C:\Claude\LAStyle
+python -m pip install dist\lastyle-0.1.0-py3-none-any.whl</code></pre>
+  <p>Esto instala LAStyle UI y descarga solo <strong>pywebview</strong>, la pieza que abre las ventanas.</p>
+  <div class="ok">Sabrás que funcionó si al final aparece <code>Successfully installed ... lastyle-0.1.0 ...</code>.</div>
+  <p>Una vez instalado, puedes usar LAStyle UI en programas guardados en cualquier carpeta.</p>
+</section>
+
+<section id="primer-programa">
+  <h2>5. Tu primer programa</h2>
+  <ol>
+    <li>Abre VS Code (o el Bloc de notas).</li>
+    <li>Crea un archivo nuevo, pega este código y guárdalo como <code>mi_app.py</code>:</li>
+  </ol>
+<pre><code>from lastyle import App
+
+app = App("Mi primera app", 400, 300)
+
+app.style("""
+body { font-family: sans-serif; text-align: center; padding-top: 40px; }
+button {
+  padding: 10px 24px;
+  border: 0;
+  border-radius: 8px;
+  background: #7c5cff;
+  color: white;
+  cursor: pointer;
+}
+button:hover { background: #5a3de0; }
+""")
+
+mensaje = app.add("p", "Todavía no has hecho clic")
+
+def al_hacer_clic():
+    mensaje.text = "¡Hiciste clic!"
+
+app.add("button", "Haz clic aquí", on_click=al_hacer_clic)
+
+app.run()</code></pre>
+  <ol start="3">
+    <li>En la terminal, ve a la carpeta donde lo guardaste y ejecútalo:</li>
+  </ol>
+  <pre><code>python mi_app.py</code></pre>
+  <p>Se abrirá una ventana con un botón. Al pulsarlo, cambia el texto.</p>
+  <p>También puedes probar los ejemplos que vienen incluidos:</p>
+  <pre><code>cd C:\Claude\LAStyle\ejemplos
+python ejemplo.py
+python boton.py</code></pre>
+  <h3>Comandos de LAStyle UI en Python</h3>
+  <table>
+    <tr><th>Código</th><th>Qué hace</th></tr>
+    <tr><td><code>app = App("Título", ancho, alto)</code></td><td>Crea la ventana.</td></tr>
+    <tr><td><code>app.style("...css...")</code></td><td>Añade CSS.</td></tr>
+    <tr><td><code>app.style_file("estilo.lastyle")</code></td><td>Carga el CSS de un archivo <code>.lastyle</code>.</td></tr>
+    <tr><td><code>x = app.add("button", "Texto")</code></td><td>Añade un elemento (<code>button</code>, <code>p</code>, <code>h1</code>, <code>div</code>, <code>input</code>...).</td></tr>
+    <tr><td><code>class_="nombre"</code> / <code>id="nombre"</code></td><td>Le pone una clase o un id para el CSS.</td></tr>
+    <tr><td><code>on_click=funcion</code></td><td>Ejecuta esa función al hacer clic (sin paréntesis).</td></tr>
+    <tr><td><code>caja.add("p", "Hola")</code></td><td>Añade un elemento dentro de otro.</td></tr>
+    <tr><td><code>x.text = "Nuevo"</code></td><td>Cambia el texto, aunque la ventana ya esté abierta.</td></tr>
+    <tr><td><code>app.run()</code></td><td>Abre la ventana. Va siempre al final.</td></tr>
+  </table>
+</section>
+
+<section id="css">
+  <h2>6. Usar CSS</h2>
+  <p>Puedes escribir el CSS dentro del código con <code>app.style(...)</code>, o en un archivo aparte terminado en <code>.lastyle</code>:</p>
+<pre><code>/* estilo.lastyle */
+.tarjeta {
+  padding: 24px;
+  border-radius: 16px;
+  background: white;
+  box-shadow: 0 10px 30px rgb(0 0 0 / 25%);
+}</code></pre>
+<pre><code>app.style_file("estilo.lastyle")
+tarjeta = app.add("div", class_="tarjeta")
+tarjeta.add("h1", "Hola")</code></pre>
+  <p>Funciona todo el CSS de Microsoft Edge: colores, degradados, sombras, <code>border-radius</code>, <code>flex</code>, <code>grid</code>, animaciones, <code>:hover</code>, variables, <code>@media</code>, etc.</p>
+  <p class="aviso">Si usas <code>style_file</code>, pon la ruta completa del archivo, o ejecuta el programa desde la misma carpeta donde está el <code>.lastyle</code>.</p>
+</section>
+
+<section id="vscode">
+  <h2>7. Plugin de Visual Studio Code</h2>
+  <p>Hace que los archivos <code>.lastyle</code> tengan colores y autocompletado de CSS.</p>
+  <h3>Forma 1: desde el menú</h3>
+  <ol>
+    <li>Abre VS Code.</li>
+    <li>Pulsa el icono de <strong>Extensiones</strong> (los cuatro cuadritos, a la izquierda) o <span class="tecla">Ctrl</span> + <span class="tecla">Shift</span> + <span class="tecla">X</span>.</li>
+    <li>Arriba del panel, pulsa los <strong>tres puntos <code>...</code></strong>.</li>
+    <li>Elige <strong>Install from VSIX...</strong> (en español: <strong>Instalar desde VSIX...</strong>).</li>
+    <li>Busca y abre <code>vscode\lastyle-0.1.0.vsix</code>, dentro de la carpeta de LAStyle UI.</li>
+  </ol>
+  <h3>Forma 2: con la paleta de comandos</h3>
+  <ol>
+    <li>Pulsa <span class="tecla">Ctrl</span> + <span class="tecla">Shift</span> + <span class="tecla">P</span>.</li>
+    <li>Escribe <code>vsix</code> y elige <strong>Extensions: Install from VSIX...</strong>.</li>
+    <li>Selecciona el archivo <code>.vsix</code>.</li>
+  </ol>
+  <h3>Forma 3: desde la terminal</h3>
+  <pre><code>code --install-extension C:\Claude\LAStyle\vscode\lastyle-0.1.0.vsix</code></pre>
+  <div class="ok"><strong>Para comprobarlo:</strong> abre <code>ejemplos\estilo.lastyle</code>. El código debe verse con colores y, al escribir <code>col</code>, te debe sugerir <code>color</code>.</div>
+  <p>Para ejecutar programas en VS Code, también conviene instalar la extensión <strong>Python</strong> de Microsoft, desde el buscador de extensiones.</p>
+</section>
+
+<section id="intellij">
+  <h2>8. Plugin de IntelliJ IDEA</h2>
+  <h3>Si tu IntelliJ tiene soporte de CSS (Ultimate, WebStorm, PyCharm Professional)</h3>
+  <ol>
+    <li>Abre <strong>File &gt; Settings</strong> (o <span class="tecla">Ctrl</span> + <span class="tecla">Alt</span> + <span class="tecla">S</span>).</li>
+    <li>Entra en <strong>Plugins</strong>.</li>
+    <li>Pulsa el <strong>engranaje ⚙</strong> de arriba y elige <strong>Install Plugin from Disk...</strong></li>
+    <li>Selecciona <code>intellij\lastyle-intellij.jar</code>.</li>
+    <li>Pulsa <strong>Restart IDE</strong> para reiniciar.</li>
+  </ol>
+  <h3>Si al instalarlo dice que falta el plugin CSS (versiones gratuitas)</h3>
+  <p>Puedes tener al menos los colores:</p>
+  <ol>
+    <li>Abre <strong>File &gt; Settings &gt; Editor &gt; TextMate Bundles</strong>.</li>
+    <li>Pulsa <strong>+</strong> y elige la carpeta <code>vscode</code> de LAStyle UI.</li>
+    <li>Pulsa <strong>OK</strong>.</li>
+  </ol>
+  <p class="aviso">Con esta segunda opción no hay autocompletado, y los colores dependen de que tu IntelliJ incluya soporte de CSS en TextMate.</p>
+</section>
+
+<section id="claude">
+  <h2>9. Plugin de Claude Code</h2>
+  <p>Enseña a Claude Code a escribir programas con LAStyle UI y añade el comando <code>/lastyle:nuevo</code>.</p>
+  <ol>
+    <li>Abre Claude Code en una terminal.</li>
+    <li>Escribe este comando, cambiando la ruta si tu carpeta es otra:
+      <pre><code>/plugin marketplace add C:\Claude\LAStyle\claude-plugin</code></pre></li>
+    <li>Después escribe:
+      <pre><code>/plugin install lastyle@lastyle-local</code></pre></li>
+    <li>Si te lo pide, reinicia Claude Code.</li>
+  </ol>
+  <h3>Cómo usarlo</h3>
+  <pre><code>/lastyle:nuevo una calculadora en Python</code></pre>
+  <p>Claude creará un archivo <code>.lastyle</code> y el programa. También puedes pedírselo con tus palabras, por ejemplo: <em>"haz una lista de tareas con LAStyle UI"</em>.</p>
+</section>
+
+<section id="cpp">
+  <h2>10. Usarlo en C++</h2>
+  <h3>Qué necesitas instalar (una sola vez)</h3>
+  <ol>
+    <li><strong>Visual Studio 2022 Community</strong> (gratis, desde visualstudio.microsoft.com). En el instalador, marca <strong>"Desarrollo para el escritorio con C++"</strong>. Esto ya incluye el compilador y CMake.</li>
+    <li><strong>Git</strong>, desde git-scm.com, con las opciones por defecto.</li>
+  </ol>
+  <h3>Compilar el ejemplo</h3>
+  <ol>
+    <li>Abre <strong>Developer PowerShell for VS 2022</strong> desde el menú Inicio.</li>
+    <li>Escribe uno por uno:</li>
+  </ol>
+<pre><code>cd C:\Claude\LAStyle
+cmake -S cpp -B cpp\build
+cmake --build cpp\build --config Release
+cd cpp\build
+Release\ejemplo.exe</code></pre>
+  <p>La primera vez necesita internet, porque descarga la pieza que abre las ventanas.</p>
+  <h3>Código de ejemplo</h3>
+<pre><code>#include &lt;string&gt;
+#include "lastyle.hpp"
+
+int main() {
+    lastyle::App app("Mi app", 400, 300);
+    app.style("button { padding: 10px; border-radius: 8px; }");
+    auto&amp; texto = app.add("p", "Clics: 0");
+    int clics = 0;
+    app.add("button", "Haz clic").on_click([&amp;] {
+        texto.set_text("Clics: " + std::to_string(++clics));
+    });
+    app.run();
+}</code></pre>
+  <p>En C++, la clase se pone como tercer valor: <code>app.add("div", "", "tarjeta")</code>, y el texto se cambia con <code>set_text(...)</code>.</p>
+</section>
+
+<section id="errores">
+  <h2>11. Errores comunes</h2>
+  <table>
+    <tr><th>Lo que ves</th><th>Qué hacer</th></tr>
+    <tr><td><code>Python was not found</code></td><td>Python no está instalado. Ve al <a href="#python-instalar">paso 3</a>.</td></tr>
+    <tr><td><code>pip no se reconoce...</code></td><td>Usa <code>python -m pip</code> en lugar de <code>pip</code>. Si tampoco funciona, instala Python.</td></tr>
+    <tr><td>Instalaste Python pero sigue sin encontrarlo</td><td>Cierra la terminal y VS Code por completo y vuelve a abrirlos.</td></tr>
+    <tr><td><code>No module named 'lastyle'</code></td><td>Instala el paquete (<a href="#lastyle-instalar">paso 4</a>).</td></tr>
+    <tr><td><code>Falta el motor de ventanas</code> o <code>No module named 'webview'</code></td><td>Escribe <code>python -m pip install pywebview</code>.</td></tr>
+    <tr><td>Error largo que menciona <code>pythonnet</code> o <code>clr</code></td><td>Tu versión de Python puede ser demasiado nueva. Instala Python 3.13 y usa esa versión: <code>py install 3.13</code>, después <code>py -V:3.13 -m pip install dist\lastyle-0.1.0-py3-none-any.whl</code> y <code>py -V:3.13 mi_app.py</code>.</td></tr>
+    <tr><td><code>No se encuentra ningún proceso con el nombre...</code></td><td>Escribiste el texto del principio de la línea (<code>PS C:\...&gt;</code>). Escribe solo el comando.</td></tr>
+    <tr><td>Aparece <code>&gt;&gt;</code> y no pasa nada</td><td>Pulsa <span class="tecla">Ctrl</span> + <span class="tecla">C</span> y escribe los comandos de uno en uno.</td></tr>
+    <tr><td>Los archivos <code>.py</code> se abren con Blender u otro programa</td><td>Clic derecho en el archivo &gt; <strong>Abrir con</strong> &gt; <strong>Elegir otra aplicación</strong> &gt; Visual Studio Code &gt; marca <strong>"Usar siempre"</strong>. Para ejecutarlos, usa la terminal.</td></tr>
+    <tr><td>La ventana no aparece</td><td>Búscala en la barra de tareas. Comprueba que tu programa termina con <code>app.run()</code>.</td></tr>
+    <tr><td>El estilo no se aplica</td><td>Revisa que la clase del CSS coincida con <code>class_="..."</code> y que la ruta del <code>.lastyle</code> sea correcta.</td></tr>
+  </table>
+</section>
+
+<section id="limites">
+  <h2>12. Límites de esta versión (0.1)</h2>
+  <ul>
+    <li>Las imágenes de tu computadora con ruta relativa (<code>url("foto.png")</code>) todavía no cargan. Con direcciones de internet completas sí funcionan.</li>
+    <li>Todavía no se puede leer desde el código lo que alguien escribe en un <code>input</code>.</li>
+    <li>El CSS solo se aplica a los elementos que creas con <code>add()</code>.</li>
+    <li>En Mac y Linux el motor es otro (WebKit), y alguna propiedad muy nueva podría verse distinta.</li>
+  </ul>
+</section>
+
+<section id="licencias">
+  <h2>13. Licencias</h2>
+  <ul>
+    <li>LAStyle UI usa la licencia <strong>MIT</strong> (archivo <code>LICENSE</code>): puedes usarlo, cambiarlo y compartirlo, manteniendo el aviso de licencia.</li>
+    <li>LAStyle UI necesita <strong>pywebview</strong> (licencia BSD) en Python y <strong>webview</strong> (licencia MIT) en C++. Sus avisos están en <code>LICENCIAS-TERCEROS.txt</code>.</li>
+    <li>Si repartes LAStyle UI, incluye siempre <code>LICENSE</code> y <code>LICENCIAS-TERCEROS.txt</code>.</li>
+    <li>Si repartes un programa de C++ ya compilado (<code>.exe</code>), añade también la licencia de Microsoft WebView2 (<code>LICENSE.txt</code> dentro de <code>cpp\build\_deps</code>).</li>
+  </ul>
+</section>
+
+</main>
+</div>
+</body>
+</html>
