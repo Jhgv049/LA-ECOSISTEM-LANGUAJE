@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lamez"
+version = "0.1.0"
+description = "LAMez UI: HTML + CSS + Python + C++ en el mismo archivo (.html, .py o .cpp)"
+license = { text = "MIT" }
+authors = [{ name = "Jhgv049" }]
+requires-python = ">=3.8"
+dependencies = ["pywebview", "ziglang"]
+
+[project.scripts]
+lamez = "lamez.__main__:main"
+
+[tool.setuptools]
+packages = ["lamez"]
+
+[tool.setuptools.package-data]
+lamez = ["recursos/*"]

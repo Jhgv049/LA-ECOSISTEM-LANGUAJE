@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manual de LAMez UI</title>
+<style>
+  :root { --acento: #7b4dff; --suave: #f2edff; --texto: #1d1b2e; --gris: #5d5a72; --borde: #e4dcfa; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", system-ui, sans-serif; color: var(--texto); background: #faf9ff; line-height: 1.6; font-size: 16px; }
+  header { background: linear-gradient(135deg, #14142b, #3a1d78); color: white; padding: 48px 24px 40px; text-align: center; }
+  header h1 { margin: 0 0 8px; font-size: 2.4rem; }
+  header p { margin: 0; opacity: .85; }
+  .contenedor { display: grid; grid-template-columns: 240px 1fr; gap: 32px; max-width: 1100px; margin: 0 auto; padding: 32px 24px 64px; }
+  nav { position: sticky; top: 16px; align-self: start; background: white; border: 1px solid var(--borde); border-radius: 14px; padding: 16px; font-size: .92rem; }
+  nav strong { display: block; margin-bottom: 8px; }
+  nav a { display: block; padding: 4px 8px; border-radius: 8px; color: var(--gris); text-decoration: none; }
+  nav a:hover { background: var(--suave); color: var(--acento); }
+  main section { background: white; border: 1px solid var(--borde); border-radius: 16px; padding: 24px 28px; margin-bottom: 24px; }
+  h2 { margin-top: 0; color: var(--acento); }
+  h3 { margin-bottom: 4px; }
+  code { background: var(--suave); padding: 1px 6px; border-radius: 6px; font-family: Consolas, monospace; font-size: .93em; }
+  pre { background: #1d1b2e; color: #f1eeff; padding: 14px 16px; border-radius: 10px; overflow-x: auto; font-family: Consolas, monospace; font-size: .92rem; }
+  pre code { background: none; padding: 0; color: inherit; }
+  ol li, ul li { margin-bottom: 6px; }
+  .aviso { background: #fff7e6; border-left: 4px solid #f5a623; padding: 10px 14px; border-radius: 8px; margin: 12px 0; }
+  .ok { background: #ecfbf1; border-left: 4px solid #2bb673; padding: 10px 14px; border-radius: 8px; margin: 12px 0; }
+  .tecla { display: inline-block; border: 1px solid #c9c3e6; border-bottom-width: 3px; border-radius: 6px; padding: 0 6px; font-size: .88em; background: white; }
+  table { border-collapse: collapse; width: 100%; font-size: .95rem; }
+  main { min-width: 0; }
+  a { color: var(--acento); }
+  td, th { border-bottom: 1px solid var(--borde); padding: 8px; text-align: left; vertical-align: top; }
+  th { background: var(--suave); }
+  @media (max-width: 800px) { .contenedor { grid-template-columns: 1fr; } nav { position: static; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>LAMez UI</h1>
+  <p>Manual de instrucciones: HTML + CSS + Python + C++ en el mismo archivo</p>
+</header>
+<div class="contenedor">
+<nav>
+  <strong>Contenido</strong>
+  <a href="#que-es">1. Qué es</a>
+  <a href="#terminal">2. Cómo usar la terminal</a>
+  <a href="#python-instalar">3. Instalar Python</a>
+  <a href="#instalar">4. Instalar LAMez UI</a>
+  <a href="#usar">5. Abrir un programa</a>
+  <a href="#mezclar">6. Cómo se mezclan</a>
+  <a href="#python">7. Comandos de Python</a>
+  <a href="#cpp">8. Comandos de C++</a>
+  <a href="#juegos">9. Hacer juegos</a>
+  <a href="#web">10. Publicar en internet</a>
+  <a href="#vscode">11. Plugin de VS Code</a>
+  <a href="#intellij">12. Plugin de IntelliJ IDEA</a>
+  <a href="#claude">13. Plugin de Claude Code</a>
+  <a href="#errores">14. Errores comunes</a>
+  <a href="#limites">15. Límites</a>
+  <a href="#licencias">16. Licencias</a>
+</nav>
+<main>
+
+<section id="que-es">
+  <h2>1. Qué es LAMez UI</h2>
+  <p>LAMez UI te deja escribir <strong>HTML, CSS, Python y C++ en el mismo archivo</strong>. Ese archivo puede ser <code>.html</code>, <code>.py</code> o <code>.cpp</code>, el que prefieras. Puedes usar los cuatro a la vez, o solo los que necesites.</p>
+  <ul>
+    <li><strong>HTML</strong>: la pantalla (botones, textos, un <code>&lt;canvas&gt;</code> para juegos...).</li>
+    <li><strong>CSS</strong> (LAStyle incluido): el estilo. También puedes usar archivos <code>.lastyle</code>.</li>
+    <li><strong>Python</strong>: responde a los clics, lee lo que escribe el usuario y cambia la pantalla.</li>
+    <li><strong>C++</strong>: lo que necesita velocidad, como la lógica de un juego. Python puede llamar a funciones de C++, y C++ a Python.</li>
+  </ul>
+  <p>Cada programa se puede abrir de dos formas: en una <strong>ventana</strong> de tu computadora, o como <strong>página web</strong> que funciona en cualquier navegador.</p>
+  <h3>Qué hay en la carpeta</h3>
+  <table>
+    <tr><th>Carpeta o archivo</th><th>Para qué sirve</th></tr>
+    <tr><td><code>dist</code></td><td>El paquete para instalar (<code>.whl</code>).</td></tr>
+    <tr><td><code>python</code></td><td>El código de LAMez UI.</td></tr>
+    <tr><td><code>ejemplos</code></td><td>El mismo programa en <code>hola.html</code>, <code>hola.py</code> y <code>hola.cpp</code>, y el juego <code>juego.html</code>.</td></tr>
+    <tr><td><code>vscode</code>, <code>intellij</code>, <code>claude-plugin</code></td><td>Los plugins.</td></tr>
+    <tr><td><code>LICENSE</code> y <code>LICENCIAS-TERCEROS.txt</code></td><td>Las licencias. No las borres si repartes LAMez UI.</td></tr>
+  </table>
+</section>
+
+<section id="terminal">
+  <h2>2. Cómo usar la terminal</h2>
+  <p>Muchos pasos se hacen escribiendo comandos en una <strong>terminal</strong>, una ventana donde escribes órdenes.</p>
+  <h3>Abrir una terminal en una carpeta</h3>
+  <ol>
+    <li>Abre la carpeta en el Explorador de archivos (por ejemplo, <code>LAMez UI</code>).</li>
+    <li>Haz clic en la barra de direcciones de arriba, borra lo que hay, escribe <code>cmd</code> y pulsa <span class="tecla">Enter</span>.</li>
+  </ol>
+  <p>También puedes usar la terminal de VS Code: menú <strong>Terminal &gt; New Terminal</strong>.</p>
+  <h3>Reglas importantes</h3>
+  <ul>
+    <li>Escribe <strong>un comando cada vez</strong> y pulsa <span class="tecla">Enter</span> después de cada uno.</li>
+    <li>Espera a que termine antes de escribir el siguiente.</li>
+    <li>El texto que aparece al principio de la línea, como <code>PS C:\Users\nombre&gt;</code> o <code>C:\LAStyle&gt;</code>, <strong>no se escribe</strong>. Solo indica en qué carpeta estás.</li>
+    <li>Si aparece <code>&gt;&gt;</code> y la terminal parece atascada, pulsa <span class="tecla">Ctrl</span> + <span class="tecla">C</span>.</li>
+  </ul>
+  <p>Para moverte a otra carpeta, usa <code>cd</code> seguido de la ruta. Por ejemplo:</p>
+  <pre><code>cd C:\Claude\LAMez</code></pre>
+  <p class="aviso">En este manual, <code>C:\Claude\LAMez</code> es un ejemplo. Si guardaste LAMez UI en otra carpeta, usa esa ruta.</p>
+</section>
+
+<section id="python-instalar">
+  <h2>3. Instalar Python</h2>
+  <p>Primero comprueba si ya lo tienes. En la terminal escribe:</p>
+  <pre><code>python --version</code></pre>
+  <div class="ok">Si responde algo como <code>Python 3.13.1</code>, ya lo tienes. Pasa al paso 4.</div>
+  <p>Si dice <em>"Python was not found"</em>, que no se reconoce el comando, o se abre la Microsoft Store, instálalo de una de estas formas:</p>
+  <h3>Opción A: Microsoft Store (la más fácil)</h3>
+  <ol>
+    <li>En la terminal escribe <code>python</code> y pulsa <span class="tecla">Enter</span>. Se abrirá la Microsoft Store.</li>
+    <li>Pulsa <strong>Obtener</strong> y espera a que termine.</li>
+  </ol>
+  <h3>Opción B: python.org</h3>
+  <ol>
+    <li>Entra en <strong>python.org/downloads</strong> y pulsa <strong>Download Python</strong>.</li>
+    <li>Abre el instalador y, <strong>antes de nada</strong>, marca abajo la casilla <strong>"Add python.exe to PATH"</strong>.</li>
+    <li>Pulsa <strong>Install Now</strong>.</li>
+  </ol>
+  <p class="aviso"><strong>Después de instalar Python, cierra todas las terminales y VS Code, y vuelve a abrirlos.</strong> Si no, seguirán sin encontrar Python.</p>
+  <p class="aviso">La extensión "Python" de VS Code <strong>no es Python</strong>: solo ayuda a escribir el código. Python se instala aparte, como se explica aquí. El Python que trae Blender tampoco sirve.</p>
+</section>
+
+<section id="instalar">
+  <h2>4. Instalar LAMez UI</h2>
+  <pre><code>cd C:\Claude\LAMez
+python -m pip install dist\lamez-0.1.0-py3-none-any.whl</code></pre>
+  <p>Esto instala LAMez UI y dos piezas que necesita: <strong>pywebview</strong> (abre la ventana) y <strong>Zig</strong> (convierte C++ para que funcione en la página). Zig ocupa bastante, así que la instalación puede tardar un poco.</p>
+  <div class="ok">Sabrás que funcionó si al final aparece <code>Successfully installed ... lamez-0.1.0 ...</code>.</div>
+  <p class="aviso">No hace falta instalar Visual Studio ni ningún compilador de C++: Zig ya lo hace todo.</p>
+</section>
+
+<section id="usar">
+  <h2>5. Abrir un programa</h2>
+  <table>
+    <tr><th>Comando</th><th>Qué hace</th></tr>
+    <tr><td><code>python -m lamez run archivo</code></td><td>Lo abre en una ventana.</td></tr>
+    <tr><td><code>python -m lamez web archivo</code></td><td>Crea <code>archivo-web.html</code>, una página que se abre con doble clic en cualquier navegador.</td></tr>
+    <tr><td><code>python -m lamez nuevo nombre.html</code></td><td>Crea un programa de ejemplo para empezar (también <code>.py</code> o <code>.cpp</code>).</td></tr>
+    <tr><td><code>python mi_app.py</code></td><td>Si tu <code>.py</code> usa <code>from lamez import App</code>, se abre en una ventana como con <code>run</code>.</td></tr>
+  </table>
+  <p>Prueba el juego de ejemplo:</p>
+  <pre><code>cd C:\Claude\LAMez
+python -m lamez run ejemplos\juego.html</code></pre>
+  <p class="aviso">La <strong>primera vez</strong> que uses C++, la compilación tarda alrededor de un minuto, porque prepara las librerías. Después tarda segundos. La primera vez que se usa Python en una página, también se descarga de internet (unos segundos).</p>
+  <p>Lo que escribas con <code>print()</code> en Python o <code>printf</code> en C++ aparece en la terminal.</p>
+</section>
+
+<section id="mezclar">
+  <h2>6. Cómo se mezclan</h2>
+  <p>Este es el mismo programa escrito de tres formas. Hace lo mismo en los tres casos: un botón que, al pulsarlo, hace que Python llame a una función de C++ que dobla un número.</p>
+  <h3>En un archivo <code>.html</code></h3>
+  <p>El HTML y el <code>&lt;style&gt;</code> se escriben normal. El C++ va en <code>&lt;script type="lamez/cpp"&gt;</code> y el Python en <code>&lt;script type="lamez/python"&gt;</code>.</p>
+  <pre><code>&lt;!doctype html&gt;
+&lt;html&gt;
+&lt;head&gt;
+  &lt;meta charset=&quot;utf-8&quot;&gt;
+  &lt;title&gt;Mi programa LAMez&lt;/title&gt;
+  &lt;meta name=&quot;lamez-window&quot; content=&quot;500x400&quot;&gt;
+  &lt;style&gt;
+    body { font-family: system-ui, sans-serif; text-align: center; padding-top: 40px; }
+    button { padding: 10px 22px; border: 0; border-radius: 10px; background: tomato; color: white; }
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1&gt;Hola desde LAMez UI&lt;/h1&gt;
+  &lt;button id=&quot;boton&quot;&gt;Doblar&lt;/button&gt;
+  &lt;p id=&quot;resultado&quot;&gt;21&lt;/p&gt;
+
+  &lt;script type=&quot;lamez/cpp&quot;&gt;
+    LAMEZ_EXPORT int doble(int x) { return x * 2; }
+  &lt;/script&gt;
+
+  &lt;script type=&quot;lamez/python&quot;&gt;
+    numero = 21
+
+    def doblar():
+        global numero
+        numero = cpp.doble(numero)
+        app.set_text(&quot;#resultado&quot;, numero)
+
+    app.on_click(&quot;#boton&quot;, doblar)
+  &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+  <h3>En un archivo <code>.py</code></h3>
+  <p>El HTML, el CSS y el C++ van entre comillas triples <code>"""</code>. Deben estar escritos directamente ahí, no en variables.</p>
+  <pre><code>from lamez import App, cpp
+
+app = App(&quot;Mi programa LAMez&quot;, 500, 400)
+
+# language=CSS
+app.style(&quot;&quot;&quot;
+body { font-family: system-ui, sans-serif; text-align: center; padding-top: 40px; }
+button { padding: 10px 22px; border: 0; border-radius: 10px; background: tomato; color: white; }
+&quot;&quot;&quot;)
+
+# language=HTML
+app.html(&quot;&quot;&quot;
+&lt;h1&gt;Hola desde LAMez UI&lt;/h1&gt;
+&lt;button id=&quot;boton&quot;&gt;Doblar&lt;/button&gt;
+&lt;p id=&quot;resultado&quot;&gt;21&lt;/p&gt;
+&quot;&quot;&quot;)
+
+# language=C++
+app.cpp(&quot;&quot;&quot;
+LAMEZ_EXPORT int doble(int x) { return x * 2; }
+&quot;&quot;&quot;)
+
+numero = 21
+
+
+def doblar():
+    global numero
+    numero = cpp.doble(numero)
+    app.set_text(&quot;#resultado&quot;, numero)
+
+
+app.on_click(&quot;#boton&quot;, doblar)
+app.run()</code></pre>
+  <h3>En un archivo <code>.cpp</code></h3>
+  <p>El HTML, el CSS y el Python van dentro de <code>R"(...)"</code>. Al crear un <code>.cpp</code> con <code>python -m lamez nuevo</code>, también se copia <code>lamez.hpp</code> a tu carpeta, para que tu editor lo encuentre.</p>
+  <pre><code>#include &quot;lamez.hpp&quot;
+
+LAMEZ_WINDOW(&quot;Mi programa LAMez&quot;, 500, 400);
+
+// language=CSS
+LAMEZ_STYLE(R&quot;(
+body { font-family: system-ui, sans-serif; text-align: center; padding-top: 40px; }
+button { padding: 10px 22px; border: 0; border-radius: 10px; background: tomato; color: white; }
+)&quot;);
+
+// language=HTML
+LAMEZ_HTML(R&quot;(
+&lt;h1&gt;Hola desde LAMez UI&lt;/h1&gt;
+&lt;button id=&quot;boton&quot;&gt;Doblar&lt;/button&gt;
+&lt;p id=&quot;resultado&quot;&gt;21&lt;/p&gt;
+)&quot;);
+
+LAMEZ_EXPORT int doble(int x) { return x * 2; }
+
+// language=Python
+LAMEZ_PYTHON(R&quot;(
+numero = 21
+
+def doblar():
+    global numero
+    numero = cpp.doble(numero)
+    app.set_text(&quot;#resultado&quot;, numero)
+
+app.on_click(&quot;#boton&quot;, doblar)
+)&quot;);</code></pre>
+  <p>Las líneas <code># language=HTML</code> o <code>// language=CSS</code> son opcionales: sirven para que IntelliJ coloree cada parte.</p>
+  <h3>Archivos aparte</h3>
+  <ul>
+    <li>CSS: <code>&lt;link rel="stylesheet" href="estilo.lastyle"&gt;</code> en <code>.html</code>, <code>app.style_file("estilo.lastyle")</code> en <code>.py</code> o <code>LAMEZ_STYLE_FILE("estilo.lastyle");</code> en <code>.cpp</code>.</li>
+    <li>Código en otro archivo: <code>&lt;script type="lamez/cpp" src="motor.cpp"&gt;&lt;/script&gt;</code> o <code>&lt;script type="lamez/python" src="logica.py"&gt;&lt;/script&gt;</code>.</li>
+    <li>Desde Python puedes hacer <code>import</code> de otros <code>.py</code> que estén en la misma carpeta.</li>
+  </ul>
+  <h3>Tamaño de la ventana</h3>
+  <p><code>&lt;meta name="lamez-window" content="800x600"&gt;</code> en <code>.html</code>, <code>App("Título", 800, 600)</code> en <code>.py</code> o <code>LAMEZ_WINDOW("Título", 800, 600);</code> en <code>.cpp</code>.</p>
+</section>
+
+<section id="python">
+  <h2>7. Comandos de Python</h2>
+  <p>En el código Python ya tienes listas las variables <code>app</code> y <code>cpp</code>.</p>
+  <table>
+    <tr><th>Código</th><th>Qué hace</th></tr>
+    <tr><td><code>app.on_click("#boton", funcion)</code></td><td>Ejecuta la función al hacer clic (escríbela sin paréntesis).</td></tr>
+    <tr><td><code>app.on("#nombre", "input", funcion)</code></td><td>Otros eventos: <code>input</code>, <code>change</code>, <code>submit</code>, <code>keydown</code>...</td></tr>
+    <tr><td><code>app.value("nombre")</code></td><td>Lee un <code>input</code>, <code>textarea</code> o <code>select</code>. En casillas: <code>True</code>/<code>False</code>.</td></tr>
+    <tr><td><code>app.set_text("#id", texto)</code></td><td>Cambia el texto (acepta números).</td></tr>
+    <tr><td><code>app.set_html("#id", "&lt;b&gt;hola&lt;/b&gt;")</code></td><td>Cambia el contenido con HTML.</td></tr>
+    <tr><td><code>app.set_value("#id", valor)</code></td><td>Cambia un input. Con <code>True</code>/<code>False</code>, una casilla.</td></tr>
+    <tr><td><code>app.set_attr("#id", "src", "gato.png")</code></td><td>Cambia un atributo.</td></tr>
+    <tr><td><code>app.add_class</code> / <code>app.remove_class("#id", "clase")</code></td><td>Añade o quita una clase de CSS.</td></tr>
+    <tr><td><code>cpp.nombre(...)</code></td><td>Llama a una función de C++ marcada con <code>LAMEZ_EXPORT</code>. Puedes pasarle números, <code>True</code>/<code>False</code> o texto. Devuelve un número.</td></tr>
+  </table>
+</section>
+
+<section id="cpp">
+  <h2>8. Comandos de C++</h2>
+  <p>Todo está en <code>lamez::</code>. Si escribes <code>main()</code>, se ejecuta al abrir el programa (es opcional).</p>
+  <table>
+    <tr><th>Código</th><th>Qué hace</th></tr>
+    <tr><td><code>LAMEZ_EXPORT int doble(int x)</code></td><td>Hace que Python pueda usar la función con <code>cpp.doble(21)</code>. Usa números, <code>bool</code> o <code>const char*</code> (para texto).</td></tr>
+    <tr><td><code>lamez::on_click("#id", []{ ... })</code></td><td>Responde a un clic. También existe <code>lamez::on("#id", "input", ...)</code>.</td></tr>
+    <tr><td><code>lamez::value("nombre")</code></td><td>Lee un input (devuelve <code>std::string</code>; casillas: <code>"true"</code>/<code>"false"</code>).</td></tr>
+    <tr><td><code>lamez::number("edad")</code></td><td>Lee un input como número (<code>double</code>).</td></tr>
+    <tr><td><code>lamez::set_text("#id", valor)</code></td><td>Cambia el texto (acepta texto o números).</td></tr>
+    <tr><td><code>set_html</code>, <code>set_value</code>, <code>set_attr</code>, <code>add_class</code>, <code>remove_class</code></td><td>Igual que en Python.</td></tr>
+    <tr><td><code>lamez::python("saludar()")</code></td><td>Ejecuta código Python, por ejemplo una función que definiste en Python.</td></tr>
+    <tr><td><code>lamez::log("hola")</code> o <code>printf</code></td><td>Escribe en la terminal o en la consola del navegador.</td></tr>
+  </table>
+</section>
+
+<section id="juegos">
+  <h2>9. Hacer juegos</h2>
+  <p>Pon un <code>&lt;canvas id="lienzo" width="480" height="400"&gt;&lt;/canvas&gt;</code> en el HTML y usa estos comandos (iguales en Python con <code>app.</code> y en C++ con <code>lamez::</code>):</p>
+  <table>
+    <tr><th>Comando</th><th>Qué hace</th></tr>
+    <tr><td><code>every_frame(funcion)</code></td><td>Ejecuta la función unas 60 veces por segundo. Recibe <code>dt</code>: los segundos desde la vez anterior.</td></tr>
+    <tr><td><code>key_down("ArrowLeft")</code></td><td>Dice si una tecla está pulsada (<code>"ArrowUp"</code>, <code>" "</code> para el espacio, <code>"a"</code>...).</td></tr>
+    <tr><td><code>clear("#lienzo", "black")</code></td><td>Borra el lienzo con un color.</td></tr>
+    <tr><td><code>rect("#lienzo", x, y, ancho, alto, "red")</code></td><td>Dibuja un rectángulo.</td></tr>
+    <tr><td><code>circle("#lienzo", x, y, radio, "gold")</code></td><td>Dibuja un círculo.</td></tr>
+    <tr><td><code>line("#lienzo", x1, y1, x2, y2, "white", grosor)</code></td><td>Dibuja una línea.</td></tr>
+    <tr><td><code>text("#lienzo", x, y, "Hola", "white", tamaño)</code></td><td>Escribe texto.</td></tr>
+  </table>
+  <p>Mira <code>ejemplos\juego.html</code>: el C++ mueve la canasta, hace caer las estrellas y dibuja; el Python lleva el récord y el botón; y el estilo viene de <code>juego.lastyle</code>.</p>
+</section>
+
+<section id="web">
+  <h2>10. Publicar en internet</h2>
+  <ol>
+    <li>Crea la página: <code>python -m lamez web ejemplos\juego.html</code>. Aparece <code>juego-web.html</code> en la misma carpeta.</li>
+    <li>Pruébala con doble clic: se abre en tu navegador.</li>
+    <li>Para que otros jueguen, súbela a GitHub. Puedes cambiarle el nombre a <code>index.html</code>. Después, en tu repositorio, ve a <strong>Settings &gt; Pages</strong>, elige la rama <code>main</code> y pulsa <strong>Save</strong>. En unos minutos, GitHub te dará una dirección web.</li>
+  </ol>
+  <p>La página lleva todo dentro, incluido el C++ ya convertido. Solo descarga Python de internet si lo usas.</p>
+</section>
+
+<section id="vscode">
+  <h2>11. Plugin de Visual Studio Code</h2>
+  <p>Colorea el HTML, el CSS, el Python y el C++ que van dentro de cada archivo, y añade un comando para ejecutar.</p>
+  <ol>
+    <li>En VS Code, abre <strong>Extensiones</strong> (<span class="tecla">Ctrl</span> + <span class="tecla">Shift</span> + <span class="tecla">X</span>).</li>
+    <li>Pulsa los <strong>tres puntos <code>...</code></strong> y elige <strong>Install from VSIX...</strong></li>
+    <li>Abre <code>vscode\lamez-0.1.0.vsix</code>.</li>
+  </ol>
+  <p><strong>Para ejecutar:</strong> con un archivo abierto, haz <strong>clic derecho &gt; LAMez: Ejecutar en una ventana</strong>, o pulsa <span class="tecla">Ctrl</span> + <span class="tecla">Alt</span> + <span class="tecla">L</span>. También tienes <strong>LAMez: Crear página para el navegador</strong>.</p>
+  <p>Incluye también los <code>.lastyle</code> y <code>.lahtml</code>, así que no pasa nada si ya tienes las extensiones de LAStyle UI o LAHtml.</p>
+</section>
+
+<section id="intellij">
+  <h2>12. Plugin de IntelliJ IDEA</h2>
+  <ol>
+    <li><strong>File &gt; Settings &gt; Plugins</strong>, pulsa el <strong>engranaje ⚙</strong> y elige <strong>Install Plugin from Disk...</strong></li>
+    <li>Selecciona <code>intellij\lamez-intellij.jar</code> y reinicia.</li>
+  </ol>
+  <p><strong>Colores dentro del código:</strong> IntelliJ colorea cada parte gracias a los comentarios <code># language=HTML</code> (en <code>.py</code>) y <code>// language=HTML</code> (en <code>.cpp</code>), que ya traen los ejemplos. Para Python dentro de un <code>.py</code> necesitas el plugin de Python de IntelliJ.</p>
+  <p><strong>Botón para ejecutar:</strong></p>
+  <ol>
+    <li><strong>File &gt; Settings &gt; Tools &gt; External Tools</strong> y pulsa <strong>+</strong>.</li>
+    <li>Name: <code>LAMez</code> · Program: <code>python</code> · Arguments: <code>-m lamez run "$FilePath$"</code> · Working directory: <code>$FileDir$</code>.</li>
+    <li>Pulsa <strong>OK</strong>. Después, con el archivo abierto: <strong>clic derecho &gt; External Tools &gt; LAMez</strong>.</li>
+  </ol>
+</section>
+
+<section id="claude">
+  <h2>13. Plugin de Claude Code</h2>
+  <ol>
+    <li>En Claude Code, escribe:
+      <pre><code>/plugin marketplace add C:\Claude\LAMez\claude-plugin</code></pre></li>
+    <li>Después:
+      <pre><code>/plugin install lamez@lamez-local</code></pre></li>
+  </ol>
+  <p>Y pídele lo que quieras, por ejemplo:</p>
+  <pre><code>/lamez:nuevo un juego de naves en un .html con la lógica en C++ y el marcador en Python</code></pre>
+</section>
+
+<section id="errores">
+  <h2>14. Errores comunes</h2>
+  <table>
+    <tr><th>Lo que ves</th><th>Qué hacer</th></tr>
+    <tr><td><code>Python was not found</code></td><td>Instala Python (<a href="#python-instalar">paso 3</a>).</td></tr>
+    <tr><td><code>No module named lamez</code></td><td>Instala LAMez UI (<a href="#instalar">paso 4</a>).</td></tr>
+    <tr><td><code>Para usar C++ falta Zig</code></td><td><code>python -m pip install ziglang</code></td></tr>
+    <tr><td><code>Error al compilar C++:</code> con un archivo y una línea</td><td>Hay un error en tu C++. El mensaje dice el archivo y la línea, aunque el C++ esté dentro de un <code>.html</code> o un <code>.py</code>.</td></tr>
+    <tr><td>Recuadro rojo: <code>No hay una funcion C++ llamada ...</code></td><td>A la función le falta <code>LAMEZ_EXPORT</code> delante, o el nombre está mal escrito.</td></tr>
+    <tr><td>Recuadro rojo: <code>error de Python</code></td><td>Lee la última línea: dice qué falló y en qué línea.</td></tr>
+    <tr><td><code>Python necesita internet la primera vez</code></td><td>Conéctate a internet. Pyodide, el Python de la página, se descarga al abrirla.</td></tr>
+    <tr><td><code>necesita texto escrito directamente entre comillas</code></td><td>En un <code>.py</code>, <code>app.html()</code>, <code>app.style()</code> y <code>app.cpp()</code> necesitan el texto escrito ahí mismo, no una variable.</td></tr>
+    <tr><td>Se queda en "Compilando C++..." mucho rato</td><td>Es normal la primera vez (alrededor de un minuto). Espera.</td></tr>
+    <tr><td>Las flechas no mueven nada en el juego</td><td>Haz clic una vez dentro de la ventana para darle el foco.</td></tr>
+    <tr><td>Instalaste algo y sigue sin encontrarlo</td><td>Cierra la terminal y VS Code por completo y vuelve a abrirlos.</td></tr>
+  </table>
+</section>
+
+<section id="limites">
+  <h2>15. Límites de esta versión (0.1)</h2>
+  <ul>
+    <li>Todo funciona dentro de un motor web. Python es <strong>Pyodide</strong>: funciona casi todo Python normal, pero no las librerías que dependen del sistema (como <code>tkinter</code>) ni leer archivos de tu computadora.</li>
+    <li>Python necesita internet la primera vez que se abre cada página. Para usarlo sin internet, descarga Pyodide y usa <code>--pyodide carpeta</code>.</li>
+    <li>C++ funciona con C++17 estándar (clases, <code>vector</code>, <code>string</code>, <code>cmath</code>, <code>random</code>...), pero sin excepciones (<code>try</code>/<code>throw</code>) ni librerías de Windows.</li>
+    <li>Las funciones de C++ que llama Python solo devuelven números.</li>
+    <li>En un <code>.py</code>, el HTML, el CSS y el C++ deben ir escritos entre comillas, no en variables.</li>
+  </ul>
+</section>
+
+<section id="licencias">
+  <h2>16. Licencias</h2>
+  <ul>
+    <li>LAMez UI fue creado por <strong>Jhgv049</strong> y usa la licencia <strong>MIT</strong> (archivo <code>LICENSE</code>).</li>
+    <li>Necesita <strong>pywebview</strong> (BSD), <strong>Zig</strong> (MIT) y, para Python en la página, <strong>Pyodide</strong> (MPL-2.0, se descarga de internet). Sus avisos están en <code>LICENCIAS-TERCEROS.txt</code>.</li>
+    <li>Las páginas que crees con C++ llevan dentro partes de wasi-libc, musl, cloudlibc y libc++. <strong>Sus avisos ya van incluidos dentro de cada página</strong>, así que puedes repartirlas tal cual.</li>
+    <li>Si repartes LAMez UI, incluye siempre <code>LICENSE</code> y <code>LICENCIAS-TERCEROS.txt</code>.</li>
+  </ul>
+</section>
+
+</main>
+</div>
+</body>
+</html>

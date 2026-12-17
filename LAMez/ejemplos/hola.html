@@ -1,0 +1,32 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Mi programa LAMez</title>
+  <meta name="lamez-window" content="500x400">
+  <style>
+    body { font-family: system-ui, sans-serif; text-align: center; padding-top: 40px; }
+    button { padding: 10px 22px; border: 0; border-radius: 10px; background: tomato; color: white; }
+  </style>
+</head>
+<body>
+  <h1>Hola desde LAMez UI</h1>
+  <button id="boton">Doblar</button>
+  <p id="resultado">21</p>
+
+  <script type="lamez/cpp">
+    LAMEZ_EXPORT int doble(int x) { return x * 2; }
+  </script>
+
+  <script type="lamez/python">
+    numero = 21
+
+    def doblar():
+        global numero
+        numero = cpp.doble(numero)
+        app.set_text("#resultado", numero)
+
+    app.on_click("#boton", doblar)
+  </script>
+</body>
+</html>

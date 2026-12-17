@@ -1,0 +1,84 @@
+{
+  "scopeName": "lamez.injection.python",
+  "injectionSelector": "L:source.python -comment -string",
+  "patterns": [
+    {
+      "begin": "(\\bhtml)\\s*(\\()\\s*(?:[rR])?(\\\"\\\"\\\"|''')",
+      "end": "(\\3)",
+      "beginCaptures": {
+        "1": {
+          "name": "entity.name.function.lamez"
+        },
+        "2": {
+          "name": "punctuation.definition.string.lamez"
+        },
+        "3": {
+          "name": "string.quoted.lamez"
+        }
+      },
+      "endCaptures": {
+        "1": {
+          "name": "string.quoted.lamez"
+        }
+      },
+      "contentName": "meta.embedded.block.html",
+      "patterns": [
+        {
+          "include": "text.html.basic"
+        }
+      ]
+    },
+    {
+      "begin": "(\\bstyle)\\s*(\\()\\s*(?:[rR])?(\\\"\\\"\\\"|''')",
+      "end": "(\\3)",
+      "beginCaptures": {
+        "1": {
+          "name": "entity.name.function.lamez"
+        },
+        "2": {
+          "name": "punctuation.definition.string.lamez"
+        },
+        "3": {
+          "name": "string.quoted.lamez"
+        }
+      },
+      "endCaptures": {
+        "1": {
+          "name": "string.quoted.lamez"
+        }
+      },
+      "contentName": "meta.embedded.block.css",
+      "patterns": [
+        {
+          "include": "source.css"
+        }
+      ]
+    },
+    {
+      "begin": "(\\bcpp)\\s*(\\()\\s*(?:[rR])?(\\\"\\\"\\\"|''')",
+      "end": "(\\3)",
+      "beginCaptures": {
+        "1": {
+          "name": "entity.name.function.lamez"
+        },
+        "2": {
+          "name": "punctuation.definition.string.lamez"
+        },
+        "3": {
+          "name": "string.quoted.lamez"
+        }
+      },
+      "endCaptures": {
+        "1": {
+          "name": "string.quoted.lamez"
+        }
+      },
+      "contentName": "meta.embedded.block.cpp",
+      "patterns": [
+        {
+          "include": "source.cpp"
+        }
+      ]
+    }
+  ]
+}

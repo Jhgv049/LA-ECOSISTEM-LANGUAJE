@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Atrapa estrellas - LAMez UI</title>
+  <meta name="lamez-window" content="560x700">
+  <link rel="stylesheet" href="juego.lastyle">
+</head>
+<body>
+  <!-- HTML: la pantalla -->
+  <main class="tarjeta">
+    <h1>Atrapa estrellas</h1>
+    <p class="ayuda">Mueve la canasta con las flechas ← →</p>
+    <canvas id="lienzo" width="480" height="420"></canvas>
+    <div class="marcador">
+      <span>Puntos: <b id="puntos">0</b></span>
+      <span>Récord: <b id="record">0</b></span>
+    </div>
+    <p id="mensaje"></p>
+    <button id="jugar">Jugar</button>
+  </main>
+
+  <!-- C++: el juego (movimiento, choques y dibujo), a 60 cuadros por segundo -->
+  <script type="lamez/cpp">
+    #include <cmath>
+    #include <random>
+    #include <vector>
+
+    struct Estrella { double x, y, v; };
+
+    static std::vector<Estrella> estrellas;
+    static std::mt19937 azar(std::random_device{}());
+    static double canasta = 240, espera = 0;
+    static int puntos = 0, vidas = 3;
+    static bool jugando = false;
+
+    LAMEZ_EXPORT void reiniciar() {
+        estrellas.clear();
+        canasta = 240; espera = 0; puntos = 0; vidas = 3; jugando = true;
+        lamez::set_text("#puntos", puntos);
+    }
+
+    int main() {
+        lamez::every_frame([](double dt) {
+            if (jugando) {
+                if (lamez::key_down("ArrowLeft"))  canasta -= 380 * dt;
+                if (lamez::key_down("ArrowRight")) canasta += 380 * dt;
+                canasta = std::fmax(40, std::fmin(440, canasta));
+
+                espera -= dt;
+                if (espera <= 0) {
+                    std::uniform_real_distribution<double> x(20, 460), v(120, 220);
+                    estrellas.push_back({x(azar), -10, v(azar) + puntos * 4});
+                    espera = 0.7;
+                }
+                for (auto& e : estrellas) e.y += e.v * dt;
+                for (auto i = estrellas.begin(); i != estrellas.end();) {
+                    bool atrapada = i->y > 380 && i->y < 405 && std::fabs(i->x - canasta) < 45;
+                    if (atrapada) { puntos++; lamez::set_text("#puntos", puntos); }
+                    if (!atrapada && i->y > 430) {
+                        vidas--;
+                        if (vidas == 0) {
+                            jugando = false;
+                            lamez::python("fin_del_juego(" + std::to_string(puntos) + ")");
+                        }
+                    }
+                    i = (atrapada || i->y > 430) ? estrellas.erase(i) : i + 1;
+                }
+            }
+            lamez::clear("#lienzo", "#101830");
+            for (auto& e : estrellas) lamez::circle("#lienzo", e.x, e.y, 10, "#ffd447");
+            lamez::rect("#lienzo", canasta - 40, 390, 80, 14, "#ff6b4a");
+            for (int i = 0; i < vidas; i++) lamez::circle("#lienzo", 20 + i * 24, 20, 8, "#ff6b9a");
+            if (!jugando) lamez::text("#lienzo", 150, 190, "Pulsa Jugar", "white", 28);
+        });
+    }
+  </script>
+
+  <!-- Python: récord, mensajes y botón -->
+  <script type="lamez/python">
+    record = 0
+
+    def palabra(n):
+        return "estrella" if n == 1 else "estrellas"
+
+    def fin_del_juego(puntos):
+        global record
+        if puntos > record:
+            record = puntos
+            app.set_text("#record", record)
+            app.set_text("#mensaje", f"¡Nuevo récord: {puntos} {palabra(puntos)}!")
+        else:
+            app.set_text("#mensaje", f"Fin del juego: {puntos} {palabra(puntos)}")
+        app.set_text("#jugar", "Jugar otra vez")
+        app.remove_class("#jugar", "oculto")
+
+    def jugar():
+        app.set_text("#mensaje", "")
+        app.add_class("#jugar", "oculto")
+        cpp.reiniciar()
+
+    app.on_click("#jugar", jugar)
+  </script>
+</body>
+</html>

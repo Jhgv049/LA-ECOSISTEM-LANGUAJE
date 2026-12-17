@@ -1,0 +1,132 @@
+{
+  "name": "lamez",
+  "displayName": "LAMez UI",
+  "description": "LAMez UI: HTML + CSS + Python + C++ en el mismo archivo (.html, .py o .cpp)",
+  "version": "0.1.0",
+  "publisher": "jhgv049",
+  "author": "Jhgv049",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.75.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Other"
+  ],
+  "main": "./extension.js",
+  "activationEvents": [
+    "onCommand:lamez.run",
+    "onCommand:lamez.web"
+  ],
+  "contributes": {
+    "configurationDefaults": {
+      "files.associations": {
+        "*.lastyle": "css",
+        "*.lahtml": "html"
+      }
+    },
+    "languages": [
+      {
+        "id": "lastyle",
+        "aliases": [
+          "LAStyle"
+        ],
+        "extensions": [
+          ".lastyle"
+        ]
+      },
+      {
+        "id": "lahtml",
+        "aliases": [
+          "LAHtml"
+        ],
+        "extensions": [
+          ".lahtml"
+        ]
+      }
+    ],
+    "grammars": [
+      {
+        "language": "lastyle",
+        "scopeName": "source.lastyle",
+        "path": "./syntaxes/lastyle.tmLanguage.json"
+      },
+      {
+        "language": "lahtml",
+        "scopeName": "text.html.lahtml",
+        "path": "./syntaxes/lahtml.tmLanguage.json"
+      },
+      {
+        "scopeName": "lamez.injection.python",
+        "path": "./syntaxes/lamez-python.injection.json",
+        "injectTo": [
+          "source.python"
+        ],
+        "embeddedLanguages": {
+          "meta.embedded.block.html": "html",
+          "meta.embedded.block.css": "css",
+          "meta.embedded.block.cpp": "cpp",
+          "meta.embedded.block.python": "python"
+        }
+      },
+      {
+        "scopeName": "lamez.injection.cpp",
+        "path": "./syntaxes/lamez-cpp.injection.json",
+        "injectTo": [
+          "source.cpp"
+        ],
+        "embeddedLanguages": {
+          "meta.embedded.block.html": "html",
+          "meta.embedded.block.css": "css",
+          "meta.embedded.block.cpp": "cpp",
+          "meta.embedded.block.python": "python"
+        }
+      },
+      {
+        "scopeName": "lamez.injection.html",
+        "path": "./syntaxes/lamez-html.injection.json",
+        "injectTo": [
+          "text.html.basic",
+          "text.html.derivative"
+        ],
+        "embeddedLanguages": {
+          "meta.embedded.block.html": "html",
+          "meta.embedded.block.css": "css",
+          "meta.embedded.block.cpp": "cpp",
+          "meta.embedded.block.python": "python"
+        }
+      }
+    ],
+    "commands": [
+      {
+        "command": "lamez.run",
+        "title": "LAMez: Ejecutar en una ventana"
+      },
+      {
+        "command": "lamez.web",
+        "title": "LAMez: Crear página para el navegador"
+      }
+    ],
+    "menus": {
+      "editor/context": [
+        {
+          "command": "lamez.run",
+          "when": "resourceExtname =~ /^\\.(html|py|cpp)$/",
+          "group": "navigation@1"
+        },
+        {
+          "command": "lamez.web",
+          "when": "resourceExtname =~ /^\\.(html|py|cpp)$/",
+          "group": "navigation@2"
+        }
+      ]
+    },
+    "keybindings": [
+      {
+        "command": "lamez.run",
+        "key": "ctrl+alt+l",
+        "when": "editorTextFocus && resourceExtname =~ /^\\.(html|py|cpp)$/"
+      }
+    ]
+  }
+}
