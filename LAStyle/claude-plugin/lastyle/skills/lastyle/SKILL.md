@@ -2,22 +2,25 @@
 name: lastyle
 description: LAStyle UI. Usar al crear o editar archivos .lastyle o interfaces con la libreria LAStyle UI en C++ o Python.
 ---
-# LAStyle UI
+# LAStyle UI (0.1.1)
 Un archivo `.lastyle` es CSS estandar sin cambios. No inventes propiedades ni sintaxis.
 La interfaz se arma con codigo y se pinta con el motor web del sistema.
 
 ## Python (`from lastyle import App`)
 - `App(titulo, ancho, alto)`, `app.style(css)`, `app.style_file(ruta)`
-- `el = app.add(tag, texto, class_=, id=, on_click=, attrs={})`; `el.add(...)` para hijos
-- `el.text = "nuevo"` actualiza la ventana; `app.run()` al final; `app.html()` devuelve el HTML
+- `el = app.add(tag, texto, class_=, id=, on_click=, on_input=, on_change=, attrs={})`; `el.add(...)` para hijos
+- `app.add_html("<p>...</p>")` / `el.add_html(...)`: HTML tal cual; `el.set_html(...)` reemplaza
+- `el.text = "nuevo"`; `el.value` lee input/textarea/select (casillas: True/False); `el.value = ...` lo cambia
+- `el.on("input" | "change" | "keydown" | "submit" | ..., funcion)`; funciones sin argumentos
+- `el.set_attr(nombre, valor)`; `app.run()` al final; `app.html()` devuelve el HTML
 
 ## C++17 (`#include "lastyle.hpp"`, espacio `lastyle`)
-- `App app(titulo, ancho, alto)`, `app.style(css)`, `app.style_file(ruta)`
-- `auto& el = app.add(tag, texto, clase, id)`; `el.add(...)`, `el.attr(k, v)`, `el.on_click(lambda)`
-- `el.set_text("nuevo")`, `app.run()`, `app.html()`
-- Compilar con `cpp/CMakeLists.txt` (descarga webview 0.12.0)
+- `App app(titulo, ancho, alto)`, `app.style(css)`, `app.style_file(ruta)`, `app.set_base(carpeta)`
+- `auto& el = app.add(tag, texto, clase, id)`; `el.add(...)`, `el.attr(k, v)`, `el.on_click(lambda)`, `el.on("input", lambda)`
+- `el.add_html(...)`, `el.set_html(...)`, `el.set_text(...)`, `el.value()`, `el.checked()`, `el.set_value(...)`, `el.set_checked(...)`
+- `app.run()`, `app.html()`. Compilar con `cpp/CMakeLists.txt` (descarga webview 0.12.0; MSVC con /utf-8)
 
-## Limites
-- Imagenes y `url()` con rutas relativas locales no cargan; usa data URI o URL completa.
+## Rutas locales
+- `url()` en CSS y `src`/`href`/`poster` con rutas de la carpeta se incrustan solas.
+- Rutas de un `.lastyle`: junto a ese archivo. Las demas: junto al programa (Python) o carpeta actual/`set_base` (C++).
 - El soporte de CSS depende del motor: WebView2 (Windows), WebKit (macOS y Linux).
-- Aun no hay forma de leer el valor de un `input` desde el codigo.

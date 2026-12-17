@@ -11,14 +11,36 @@ body {
 }
 
 .tarjeta {
-  padding: 32px 48px;
+  width: 340px;
+  padding: 28px 36px;
   border-radius: 20px;
   background: white;
   text-align: center;
   box-shadow: 0 20px 50px rgb(0 0 0 / 35%);
 }
 
+/* Nuevo en 0.1.1: imagenes de tu carpeta con url() */
+.logo {
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 8px;
+  background: url("estrella.svg") center / contain no-repeat;
+}
+
+h1 { margin: 0 0 12px; }
+
+input[type="text"] {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border: 2px solid #ddd;
+  border-radius: 10px;
+  font-size: 15px;
+}
+input[type="text"]:focus { outline: none; border-color: var(--acento); }
+
 button {
+  margin-top: 12px;
   padding: 10px 24px;
   border: 0;
   border-radius: 999px;
@@ -29,3 +51,7 @@ button {
 }
 
 button:hover { transform: scale(1.08); }
+
+/* Nuevo en 0.1.1: el CSS tambien se aplica al HTML agregado con add_html() */
+.nota { margin-top: 16px; color: #666; font-size: 13px; }
+.nota b { color: var(--acento); }

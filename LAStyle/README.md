@@ -1,4 +1,4 @@
-# LAStyle UI 0.1
+# LAStyle UI 0.1.1
 
 CSS de verdad para interfaces en C++ y Python. Un `.lastyle` es CSS normal; el motor web
 del sistema (WebView2 en Windows) lo dibuja. Comandos desde C:\Claude\LAStyle.
@@ -7,7 +7,7 @@ Para principiantes: abre MANUAL.html con doble clic (se ve en el navegador).
 
 ## Python
 Instalar LAStyle UI (instala pywebview solo):
-    pip install dist\lastyle-0.1.0-py3-none-any.whl
+    pip install dist\lastyle-0.1.1-py3-none-any.whl
 O sin instalar:
     pip install pywebview
     python ejemplos\ejemplo.py
@@ -35,7 +35,12 @@ Creado por Jhgv049.
 LAStyle UI usa la licencia MIT (archivo LICENSE). Las piezas de terceros y sus
 licencias estan en LICENCIAS-TERCEROS.txt.
 
+## Novedades de la 0.1.1
+- Imagenes de tu carpeta: `url("fondo.png")` en el CSS y `<img src="foto.png">` ya cargan.
+- Leer lo que escribe el usuario: `campo.value` (Python) o `campo.value()` (C++).
+- `add_html("...")` agrega HTML tal cual, y el CSS se le aplica.
+- Mas eventos: `on("input", ...)`, `on("change", ...)`, `on("keydown", ...)`.
+Detalles en CAMBIOS.md y MANUAL.html.
+
 ## Limites
-- Imagenes y url() con rutas relativas locales todavia no cargan.
-- Todavia no se puede leer el valor de un input desde el codigo.
-- Los selectores funcionan sobre los elementos que creas con add().
+- Las imagenes y archivos locales se meten dentro de la ventana: no uses videos muy grandes.

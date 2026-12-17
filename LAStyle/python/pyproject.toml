@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "lastyle"
-version = "0.1.0"
+version = "0.1.1"
 description = "LAStyle UI: CSS real para interfaces en Python"
 license = { text = "MIT" }
 authors = [{ name = "Jhgv049" }]

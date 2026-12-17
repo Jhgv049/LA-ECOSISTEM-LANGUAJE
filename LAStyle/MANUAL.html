@@ -37,7 +37,7 @@
 <body>
 <header>
   <h1>LAStyle UI</h1>
-  <p>Manual de instrucciones: CSS de verdad para programas en Python y C++</p>
+  <p>Manual de instrucciones: CSS de verdad para programas en Python y C++ · versión 0.1.1</p>
 </header>
 
 <div class="contenedor">
@@ -128,9 +128,9 @@
   <h2>4. Instalar LAStyle UI</h2>
   <p>En una terminal, ve a la carpeta de LAStyle UI e instala el paquete:</p>
   <pre><code>cd C:\Claude\LAStyle
-python -m pip install dist\lastyle-0.1.0-py3-none-any.whl</code></pre>
+python -m pip install dist\lastyle-0.1.1-py3-none-any.whl</code></pre>
   <p>Esto instala LAStyle UI y descarga solo <strong>pywebview</strong>, la pieza que abre las ventanas.</p>
-  <div class="ok">Sabrás que funcionó si al final aparece <code>Successfully installed ... lastyle-0.1.0 ...</code>.</div>
+  <div class="ok">Sabrás que funcionó si al final aparece <code>Successfully installed ... lastyle-0.1.1 ...</code>.</div>
   <p>Una vez instalado, puedes usar LAStyle UI en programas guardados en cualquier carpeta.</p>
 </section>
 
@@ -172,8 +172,7 @@ app.run()</code></pre>
   <p>Se abrirá una ventana con un botón. Al pulsarlo, cambia el texto.</p>
   <p>También puedes probar los ejemplos que vienen incluidos:</p>
   <pre><code>cd C:\Claude\LAStyle\ejemplos
-python ejemplo.py
-python boton.py</code></pre>
+python ejemplo.py</code></pre>
   <h3>Comandos de LAStyle UI en Python</h3>
   <table>
     <tr><th>Código</th><th>Qué hace</th></tr>
@@ -185,6 +184,13 @@ python boton.py</code></pre>
     <tr><td><code>on_click=funcion</code></td><td>Ejecuta esa función al hacer clic (sin paréntesis).</td></tr>
     <tr><td><code>caja.add("p", "Hola")</code></td><td>Añade un elemento dentro de otro.</td></tr>
     <tr><td><code>x.text = "Nuevo"</code></td><td>Cambia el texto, aunque la ventana ya esté abierta.</td></tr>
+    <tr><td><code>attrs={"type": "text"}</code></td><td>Le pone atributos al crearlo (por ejemplo, un <code>input</code> de texto).</td></tr>
+    <tr><td><code>campo.value</code></td><td><strong>Nuevo:</strong> lo que el usuario escribió en un <code>input</code>, <code>textarea</code> o <code>select</code>. En casillas: <code>True</code>/<code>False</code>.</td></tr>
+    <tr><td><code>campo.value = "texto"</code></td><td><strong>Nuevo:</strong> cambia lo escrito (o marca una casilla con <code>True</code>).</td></tr>
+    <tr><td><code>x.on("input", funcion)</code></td><td><strong>Nuevo:</strong> otros eventos: <code>input</code> (al escribir), <code>change</code>, <code>keydown</code>, <code>submit</code>... También <code>on_input=</code> y <code>on_change=</code> al crearlo.</td></tr>
+    <tr><td><code>app.add_html("&lt;p&gt;Hola &lt;b&gt;tú&lt;/b&gt;&lt;/p&gt;")</code></td><td><strong>Nuevo:</strong> añade HTML escrito tal cual (también <code>caja.add_html(...)</code>). El CSS se le aplica.</td></tr>
+    <tr><td><code>x.set_html("&lt;b&gt;hola&lt;/b&gt;")</code></td><td><strong>Nuevo:</strong> reemplaza el contenido por HTML.</td></tr>
+    <tr><td><code>x.set_attr("src", "gato.png")</code></td><td><strong>Nuevo:</strong> cambia un atributo con la ventana abierta.</td></tr>
     <tr><td><code>app.run()</code></td><td>Abre la ventana. Va siempre al final.</td></tr>
   </table>
 </section>
@@ -203,7 +209,21 @@ python boton.py</code></pre>
 tarjeta = app.add("div", class_="tarjeta")
 tarjeta.add("h1", "Hola")</code></pre>
   <p>Funciona todo el CSS de Microsoft Edge: colores, degradados, sombras, <code>border-radius</code>, <code>flex</code>, <code>grid</code>, animaciones, <code>:hover</code>, variables, <code>@media</code>, etc.</p>
-  <p class="aviso">Si usas <code>style_file</code>, pon la ruta completa del archivo, o ejecuta el programa desde la misma carpeta donde está el <code>.lastyle</code>.</p>
+  <h3>Imágenes y fuentes de tu carpeta (nuevo en 0.1.1)</h3>
+  <p>Ya puedes usar archivos de tu computadora con rutas relativas:</p>
+<pre><code>/* en el .lastyle */
+.logo { background: url("estrella.svg") center / contain no-repeat; }
+@font-face { font-family: MiLetra; src: url("fuentes/mi-letra.ttf"); }</code></pre>
+<pre><code># en Python
+app.add("img", attrs={"src": "fotos/gato.png"})</code></pre>
+  <ul>
+    <li>Las rutas de un <code>.lastyle</code> se buscan <strong>junto a ese archivo</strong>.</li>
+    <li>Las demás (en <code>app.style(...)</code> o en <code>src</code>), <strong>junto a tu programa</strong> en Python, o en la carpeta desde la que lo ejecutas en C++. En C++ puedes cambiarla con <code>app.set_base("carpeta")</code>.</li>
+    <li>Las direcciones de internet (<code>https://...</code>) también funcionan.</li>
+  </ul>
+  <h3>El CSS se aplica a todo</h3>
+  <p>El CSS se aplica tanto a lo que creas con <code>add()</code> como al HTML que añades con <code>add_html()</code>, y también a <code>body</code>, <code>html</code> y <code>:root</code>.</p>
+  <p class="aviso">Si usas <code>style_file</code> con una ruta relativa, se busca junto a tu programa.</p>
 </section>
 
 <section id="vscode">
@@ -298,6 +318,18 @@ int main() {
     app.run();
 }</code></pre>
   <p>En C++, la clase se pone como tercer valor: <code>app.add("div", "", "tarjeta")</code>, y el texto se cambia con <code>set_text(...)</code>.</p>
+  <h3>Novedades de la 0.1.1 en C++</h3>
+  <table>
+    <tr><th>Código</th><th>Qué hace</th></tr>
+    <tr><td><code>auto&amp; campo = app.add("input").attr("type", "text");</code></td><td>Crea un campo de texto (<code>attr</code> pone atributos).</td></tr>
+    <tr><td><code>campo.value()</code></td><td>Lo que el usuario escribió (<code>std::string</code>).</td></tr>
+    <tr><td><code>casilla.checked()</code></td><td>Si una casilla está marcada (<code>true</code>/<code>false</code>).</td></tr>
+    <tr><td><code>campo.set_value("...")</code> / <code>casilla.set_checked(true)</code></td><td>Cambia lo escrito o marca una casilla.</td></tr>
+    <tr><td><code>campo.on("input", [&amp;]{ ... })</code></td><td>Otros eventos: <code>input</code>, <code>change</code>, <code>keydown</code>, <code>submit</code>...</td></tr>
+    <tr><td><code>app.add_html("&lt;p&gt;...&lt;/p&gt;")</code> / <code>x.set_html(...)</code></td><td>HTML escrito tal cual. El CSS se le aplica.</td></tr>
+    <tr><td><code>app.add("img").attr("src", "foto.png")</code></td><td>Imágenes de tu carpeta.</td></tr>
+    <tr><td><code>app.set_base("carpeta")</code></td><td>Dónde se buscan las imágenes con ruta relativa.</td></tr>
+  </table>
 </section>
 
 <section id="errores">
@@ -309,7 +341,7 @@ int main() {
     <tr><td>Instalaste Python pero sigue sin encontrarlo</td><td>Cierra la terminal y VS Code por completo y vuelve a abrirlos.</td></tr>
     <tr><td><code>No module named 'lastyle'</code></td><td>Instala el paquete (<a href="#lastyle-instalar">paso 4</a>).</td></tr>
     <tr><td><code>Falta el motor de ventanas</code> o <code>No module named 'webview'</code></td><td>Escribe <code>python -m pip install pywebview</code>.</td></tr>
-    <tr><td>Error largo que menciona <code>pythonnet</code> o <code>clr</code></td><td>Tu versión de Python puede ser demasiado nueva. Instala Python 3.13 y usa esa versión: <code>py install 3.13</code>, después <code>py -V:3.13 -m pip install dist\lastyle-0.1.0-py3-none-any.whl</code> y <code>py -V:3.13 mi_app.py</code>.</td></tr>
+    <tr><td>Error largo que menciona <code>pythonnet</code> o <code>clr</code></td><td>Tu versión de Python puede ser demasiado nueva. Instala Python 3.13 y usa esa versión: <code>py install 3.13</code>, después <code>py -V:3.13 -m pip install dist\lastyle-0.1.1-py3-none-any.whl</code> y <code>py -V:3.13 mi_app.py</code>.</td></tr>
     <tr><td><code>No se encuentra ningún proceso con el nombre...</code></td><td>Escribiste el texto del principio de la línea (<code>PS C:\...&gt;</code>). Escribe solo el comando.</td></tr>
     <tr><td>Aparece <code>&gt;&gt;</code> y no pasa nada</td><td>Pulsa <span class="tecla">Ctrl</span> + <span class="tecla">C</span> y escribe los comandos de uno en uno.</td></tr>
     <tr><td>Los archivos <code>.py</code> se abren con Blender u otro programa</td><td>Clic derecho en el archivo &gt; <strong>Abrir con</strong> &gt; <strong>Elegir otra aplicación</strong> &gt; Visual Studio Code &gt; marca <strong>"Usar siempre"</strong>. Para ejecutarlos, usa la terminal.</td></tr>
@@ -319,11 +351,10 @@ int main() {
 </section>
 
 <section id="limites">
-  <h2>12. Límites de esta versión (0.1)</h2>
+  <h2>12. Límites de esta versión (0.1.1)</h2>
   <ul>
-    <li>Las imágenes de tu computadora con ruta relativa (<code>url("foto.png")</code>) todavía no cargan. Con direcciones de internet completas sí funcionan.</li>
-    <li>Todavía no se puede leer desde el código lo que alguien escribe en un <code>input</code>.</li>
-    <li>El CSS solo se aplica a los elementos que creas con <code>add()</code>.</li>
+    <li>Las imágenes y archivos de tu carpeta se meten dentro de la ventana al abrirla. Funcionan muy bien con imágenes, iconos y fuentes; evita videos muy grandes.</li>
+    <li>Si cambias un <code>.lastyle</code> o una imagen, cierra y vuelve a abrir el programa para ver el cambio.</li>
     <li>En Mac y Linux el motor es otro (WebKit), y alguna propiedad muy nueva podría verse distinta.</li>
   </ul>
 </section>
