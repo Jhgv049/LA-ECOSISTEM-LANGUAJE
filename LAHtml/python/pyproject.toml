@@ -1,0 +1,15 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lahtml"
+version = "0.1.0"
+description = "LAHtml: HTML y CSS (LAStyle incluido) para programas en Python"
+license = { text = "MIT" }
+authors = [{ name = "Jhgv049" }]
+requires-python = ">=3.8"
+dependencies = ["pywebview"]
+
+[tool.setuptools]
+packages = ["lahtml"]

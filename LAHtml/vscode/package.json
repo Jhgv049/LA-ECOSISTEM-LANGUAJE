@@ -1,0 +1,24 @@
+{
+  "name": "lahtml",
+  "displayName": "LAHtml",
+  "description": "LAHtml: archivos .lahtml (HTML) y .lastyle (CSS) con todo el soporte de VS Code",
+  "version": "0.1.0",
+  "publisher": "jhgv049",
+  "author": "Jhgv049",
+  "license": "MIT",
+  "engines": { "vscode": "^1.75.0" },
+  "categories": ["Programming Languages"],
+  "contributes": {
+    "configurationDefaults": {
+      "files.associations": { "*.lahtml": "html", "*.lastyle": "css" }
+    },
+    "languages": [
+      { "id": "lahtml", "aliases": ["LAHtml"], "extensions": [".lahtml"] },
+      { "id": "lastyle", "aliases": ["LAStyle"], "extensions": [".lastyle"] }
+    ],
+    "grammars": [
+      { "language": "lahtml", "scopeName": "text.html.lahtml", "path": "./syntaxes/lahtml.tmLanguage.json", "embeddedLanguages": { "source.css": "css", "source.js": "javascript" } },
+      { "language": "lastyle", "scopeName": "source.lastyle", "path": "./syntaxes/lastyle.tmLanguage.json" }
+    ]
+  }
+}

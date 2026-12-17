@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>LAHtml</title>
+</head>
+<body>
+  <main class="tarjeta">
+    <h1>Hola desde LAHtml</h1>
+    <p>Esta pantalla es HTML normal y el estilo viene de un archivo .lastyle.</p>
+
+    <label for="nombre">¿Cómo te llamas?</label>
+    <input id="nombre" placeholder="Escribe tu nombre">
+
+    <label class="casilla">
+      <input type="checkbox" id="mayusculas"> Saludar en MAYÚSCULAS
+    </label>
+
+    <button id="saludar">Saludar</button>
+    <p id="saludo" class="saludo"></p>
+
+    <hr>
+    <p>Clics: <strong id="contador">0</strong></p>
+    <button id="sumar" class="secundario">Sumar 1</button>
+  </main>
+</body>
+</html>

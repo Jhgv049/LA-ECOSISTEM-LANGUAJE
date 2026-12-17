@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #1e1e2f, #2a2a40);
+      color: white;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+    .tarjeta {
+      background: rgba(255, 255, 255, 0.08);
+      padding: 40px 60px;
+      border-radius: 16px;
+      text-align: center;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    h1 { margin-top: 0; font-size: 24px; color: #a29bfe; }
+    .contador { font-size: 48px; font-weight: bold; margin: 20px 0; color: #00cec9; }
+    button {
+      padding: 15px 35px; font-size: 18px; font-weight: bold; color: #1e1e2f;
+      background: #00cec9; border: none; border-radius: 10px; cursor: pointer;
+    }
+    button:hover { opacity: 0.85; }
+    button:active { transform: scale(0.95); }
+  </style>
+</head>
+<body>
+
+  <div class="tarjeta">
+    <h1>LAStyle - Generador Estático</h1>
+    <div class="contador" id="numero">0</div>
+    <button onclick="sumar()">¡Haz Clic!</button>
+  </div>
+
+  <script>
+    let clics = 0;
+    function sumar() {
+      clics++;
+      document.getElementById('numero').innerText = clics;
+    }
+  </script>
+
+</body>
+</html>

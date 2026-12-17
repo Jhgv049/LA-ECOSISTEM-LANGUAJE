@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manual de LAHtml</title>
+<style>
+  :root { --acento: #e0553a; --suave: #fff1ec; --texto: #1d1b2e; --gris: #5d5a72; --borde: #f1e2dc; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", system-ui, sans-serif; color: var(--texto); background: #faf9ff; line-height: 1.6; font-size: 16px; }
+  header { background: linear-gradient(135deg, #14142b, #2c5364); color: white; padding: 48px 24px 40px; text-align: center; }
+  header h1 { margin: 0 0 8px; font-size: 2.4rem; }
+  header p { margin: 0; opacity: .85; }
+  .contenedor { display: grid; grid-template-columns: 240px 1fr; gap: 32px; max-width: 1100px; margin: 0 auto; padding: 32px 24px 64px; }
+  nav { position: sticky; top: 16px; align-self: start; background: white; border: 1px solid var(--borde); border-radius: 14px; padding: 16px; font-size: .92rem; }
+  nav strong { display: block; margin-bottom: 8px; }
+  nav a { display: block; padding: 4px 8px; border-radius: 8px; color: var(--gris); text-decoration: none; }
+  nav a:hover { background: var(--suave); color: var(--acento); }
+  main section { background: white; border: 1px solid var(--borde); border-radius: 16px; padding: 24px 28px; margin-bottom: 24px; }
+  h2 { margin-top: 0; color: var(--acento); }
+  h3 { margin-bottom: 4px; }
+  code { background: var(--suave); padding: 1px 6px; border-radius: 6px; font-family: Consolas, monospace; font-size: .93em; }
+  pre { background: #1d1b2e; color: #f1eeff; padding: 14px 16px; border-radius: 10px; overflow-x: auto; font-family: Consolas, monospace; font-size: .92rem; }
+  pre code { background: none; padding: 0; color: inherit; }
+  ol li, ul li { margin-bottom: 6px; }
+  .aviso { background: #fff7e6; border-left: 4px solid #f5a623; padding: 10px 14px; border-radius: 8px; margin: 12px 0; }
+  .ok { background: #ecfbf1; border-left: 4px solid #2bb673; padding: 10px 14px; border-radius: 8px; margin: 12px 0; }
+  .tecla { display: inline-block; border: 1px solid #c9c3e6; border-bottom-width: 3px; border-radius: 6px; padding: 0 6px; font-size: .88em; background: white; }
+  table { border-collapse: collapse; width: 100%; font-size: .95rem; }
+  main { min-width: 0; }
+  a { color: var(--acento); }
+  td, th { border-bottom: 1px solid var(--borde); padding: 8px; text-align: left; vertical-align: top; }
+  th { background: var(--suave); }
+  @media (max-width: 800px) { .contenedor { grid-template-columns: 1fr; } nav { position: static; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>LAHtml</h1>
+  <p>Manual de instrucciones: HTML y CSS de verdad para programas en Python y C++</p>
+</header>
+<div class="contenedor">
+<nav>
+  <strong>Contenido</strong>
+  <a href="#que-es">1. Qué es</a>
+  <a href="#terminal">2. Cómo usar la terminal</a>
+  <a href="#python-instalar">3. Instalar Python</a>
+  <a href="#instalar">4. Instalar LAHtml</a>
+  <a href="#primer-programa">5. Tu primer programa</a>
+  <a href="#comandos">6. Todos los comandos</a>
+  <a href="#vscode">7. Plugin de VS Code</a>
+  <a href="#intellij">8. Plugin de IntelliJ IDEA</a>
+  <a href="#claude">9. Plugin de Claude Code</a>
+  <a href="#cpp">10. Usarlo en C++</a>
+  <a href="#errores">11. Errores comunes</a>
+  <a href="#limites">12. Límites</a>
+  <a href="#licencias">13. Licencias</a>
+</nav>
+<main>
+
+<section id="que-es">
+  <h2>1. Qué es LAHtml</h2>
+  <p>LAHtml te permite hacer programas con ventana en <strong>Python</strong> o <strong>C++</strong> diseñando la pantalla con <strong>HTML</strong> y <strong>CSS</strong> normales, los mismos de las páginas web.</p>
+  <ul>
+    <li><strong>La pantalla</strong> va en un archivo <code>.lahtml</code>, que por dentro es HTML de siempre.</li>
+    <li><strong>El estilo</strong> va en un archivo <code>.lastyle</code>, que es CSS de siempre. LAStyle viene incluido, no hay que instalar nada más.</li>
+    <li><strong>Tu código</strong> responde a los clics, lee lo que escribe el usuario y cambia lo que se ve.</li>
+  </ul>
+  <h3>Qué hay en la carpeta</h3>
+  <table>
+    <tr><th>Carpeta o archivo</th><th>Para qué sirve</th></tr>
+    <tr><td><code>python</code></td><td>La librería para Python.</td></tr>
+    <tr><td><code>cpp</code></td><td>La librería para C++.</td></tr>
+    <tr><td><code>dist</code></td><td>El paquete de Python listo para instalar (<code>.whl</code>).</td></tr>
+    <tr><td><code>ejemplos</code></td><td>Un ejemplo completo: <code>pagina.lahtml</code>, <code>estilo.lastyle</code>, <code>ejemplo.py</code> y <code>ejemplo.cpp</code>.</td></tr>
+    <tr><td><code>vscode</code></td><td>La extensión para Visual Studio Code.</td></tr>
+    <tr><td><code>intellij</code></td><td>El plugin para IntelliJ IDEA.</td></tr>
+    <tr><td><code>claude-plugin</code></td><td>El plugin para Claude Code.</td></tr>
+    <tr><td><code>LICENSE</code> y <code>LICENCIAS-TERCEROS.txt</code></td><td>Las licencias. No las borres si repartes LAHtml.</td></tr>
+  </table>
+</section>
+
+<section id="terminal">
+  <h2>2. Cómo usar la terminal</h2>
+  <p>Muchos pasos se hacen escribiendo comandos en una <strong>terminal</strong>, una ventana donde escribes órdenes.</p>
+  <h3>Abrir una terminal en una carpeta</h3>
+  <ol>
+    <li>Abre la carpeta en el Explorador de archivos (por ejemplo, <code>LAHtml</code>).</li>
+    <li>Haz clic en la barra de direcciones de arriba, borra lo que hay, escribe <code>cmd</code> y pulsa <span class="tecla">Enter</span>.</li>
+  </ol>
+  <p>También puedes usar la terminal de VS Code: menú <strong>Terminal &gt; New Terminal</strong>.</p>
+  <h3>Reglas importantes</h3>
+  <ul>
+    <li>Escribe <strong>un comando cada vez</strong> y pulsa <span class="tecla">Enter</span> después de cada uno.</li>
+    <li>Espera a que termine antes de escribir el siguiente.</li>
+    <li>El texto que aparece al principio de la línea, como <code>PS C:\Users\nombre&gt;</code> o <code>C:\LAStyle&gt;</code>, <strong>no se escribe</strong>. Solo indica en qué carpeta estás.</li>
+    <li>Si aparece <code>&gt;&gt;</code> y la terminal parece atascada, pulsa <span class="tecla">Ctrl</span> + <span class="tecla">C</span>.</li>
+  </ul>
+  <p>Para moverte a otra carpeta, usa <code>cd</code> seguido de la ruta. Por ejemplo:</p>
+  <pre><code>cd C:\Claude\LAHtml</code></pre>
+  <p class="aviso">En este manual, <code>C:\Claude\LAHtml</code> es un ejemplo. Si guardaste LAHtml en otra carpeta, usa esa ruta.</p>
+</section>
+
+<section id="python-instalar">
+  <h2>3. Instalar Python</h2>
+  <p>Primero comprueba si ya lo tienes. En la terminal escribe:</p>
+  <pre><code>python --version</code></pre>
+  <div class="ok">Si responde algo como <code>Python 3.13.1</code>, ya lo tienes. Pasa al paso 4.</div>
+  <p>Si dice <em>"Python was not found"</em>, que no se reconoce el comando, o se abre la Microsoft Store, instálalo de una de estas formas:</p>
+  <h3>Opción A: Microsoft Store (la más fácil)</h3>
+  <ol>
+    <li>En la terminal escribe <code>python</code> y pulsa <span class="tecla">Enter</span>. Se abrirá la Microsoft Store.</li>
+    <li>Pulsa <strong>Obtener</strong> y espera a que termine.</li>
+  </ol>
+  <h3>Opción B: python.org</h3>
+  <ol>
+    <li>Entra en <strong>python.org/downloads</strong> y pulsa <strong>Download Python</strong>.</li>
+    <li>Abre el instalador y, <strong>antes de nada</strong>, marca abajo la casilla <strong>"Add python.exe to PATH"</strong>.</li>
+    <li>Pulsa <strong>Install Now</strong>.</li>
+  </ol>
+  <p class="aviso"><strong>Después de instalar Python, cierra todas las terminales y VS Code, y vuelve a abrirlos.</strong> Si no, seguirán sin encontrar Python.</p>
+  <p class="aviso">La extensión "Python" de VS Code <strong>no es Python</strong>: solo ayuda a escribir el código. Python se instala aparte, como se explica aquí. El Python que trae Blender tampoco sirve.</p>
+</section>
+
+<section id="instalar">
+  <h2>4. Instalar LAHtml</h2>
+  <p>En una terminal, ve a la carpeta de LAHtml e instala el paquete:</p>
+  <pre><code>cd C:\Claude\LAHtml
+python -m pip install dist\lahtml-0.1.0-py3-none-any.whl</code></pre>
+  <p>Esto instala LAHtml (con LAStyle incluido) y descarga solo <strong>pywebview</strong>, la pieza que abre las ventanas.</p>
+  <div class="ok">Sabrás que funcionó si al final aparece <code>Successfully installed ... lahtml-0.1.0 ...</code>.</div>
+  <p>Para ver el ejemplo incluido:</p>
+  <pre><code>python ejemplos\ejemplo.py</code></pre>
+</section>
+
+<section id="primer-programa">
+  <h2>5. Tu primer programa</h2>
+  <p>Crea una carpeta nueva, por ejemplo <code>C:\MiApp</code>, y pon dentro estos tres archivos.</p>
+  <h3>1) La pantalla: <code>pagina.lahtml</code></h3>
+<pre><code>&lt;!doctype html&gt;
+&lt;html&gt;
+&lt;head&gt;&lt;meta charset="utf-8"&gt;&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1&gt;Mi primera app&lt;/h1&gt;
+  &lt;input id="nombre" placeholder="Tu nombre"&gt;
+  &lt;button id="saludar"&gt;Saludar&lt;/button&gt;
+  &lt;p id="saludo"&gt;&lt;/p&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+  <h3>2) El estilo: <code>estilo.lastyle</code></h3>
+<pre><code>body { font-family: sans-serif; text-align: center; padding-top: 40px; }
+input { padding: 8px; border-radius: 8px; border: 1px solid #ccc; }
+button { padding: 8px 20px; border: 0; border-radius: 8px; background: tomato; color: white; }
+#saludo { font-size: 22px; color: tomato; }</code></pre>
+  <h3>3) El código: <code>mi_app.py</code></h3>
+<pre><code>from lahtml import App
+
+app = App("Mi primera app", 450, 300)
+app.load("pagina.lahtml")
+app.style_file("estilo.lastyle")
+
+def saludar():
+    nombre = app.value("nombre")
+    app.set_text("#saludo", "¡Hola, " + nombre + "!")
+
+app.on_click("#saludar", saludar)
+app.run()</code></pre>
+  <h3>4) Ejecútalo</h3>
+  <pre><code>cd C:\MiApp
+python mi_app.py</code></pre>
+  <p>Escribe tu nombre, pulsa <strong>Saludar</strong> y aparecerá el saludo.</p>
+  <p class="aviso"><strong>Regla de oro:</strong> todo lo que tu código tenga que leer o cambiar necesita un <code>id</code> en el HTML (<code>id="nombre"</code>). En el código lo usas con <code>#</code> delante (<code>"#saludo"</code>), salvo en <code>value()</code>, donde puedes ponerlo con o sin <code>#</code>.</p>
+</section>
+
+<section id="comandos">
+  <h2>6. Todos los comandos</h2>
+  <h3>Cargar la pantalla y el estilo</h3>
+  <table>
+    <tr><th>Código</th><th>Qué hace</th></tr>
+    <tr><td><code>app = App("Título", ancho, alto)</code></td><td>Crea la ventana.</td></tr>
+    <tr><td><code>app.load("pagina.lahtml")</code></td><td>Carga la pantalla desde un archivo <code>.lahtml</code> o <code>.html</code>. Las imágenes y archivos con ruta relativa funcionan.</td></tr>
+    <tr><td><code>app.html("&lt;h1&gt;Hola&lt;/h1&gt;")</code></td><td>Usa HTML escrito directamente en el código.</td></tr>
+    <tr><td><code>app.style_file("estilo.lastyle")</code></td><td>Carga CSS de un archivo <code>.lastyle</code> o <code>.css</code>.</td></tr>
+    <tr><td><code>app.style("h1 { color: red; }")</code></td><td>Añade CSS escrito en el código.</td></tr>
+    <tr><td><code>app.run()</code></td><td>Abre la ventana. Va siempre al final.</td></tr>
+  </table>
+  <h3>Responder a lo que hace el usuario</h3>
+  <table>
+    <tr><th>Código</th><th>Qué hace</th></tr>
+    <tr><td><code>app.on_click("#boton", funcion)</code></td><td>Ejecuta la función al hacer clic (escríbela sin paréntesis).</td></tr>
+    <tr><td><code>app.on("#nombre", "input", funcion)</code></td><td>Ejecuta la función con otro evento: <code>input</code> (al escribir), <code>change</code> (al cambiar), <code>submit</code> (al enviar un formulario), <code>dblclick</code>, <code>keydown</code>...</td></tr>
+    <tr><td><code>app.value("nombre")</code></td><td>Lee lo escrito en un <code>input</code>, <code>textarea</code> o <code>select</code>. En casillas devuelve <code>True</code> o <code>False</code>.</td></tr>
+  </table>
+  <h3>Cambiar la pantalla</h3>
+  <table>
+    <tr><th>Código</th><th>Qué hace</th></tr>
+    <tr><td><code>app.set_text("#id", "texto")</code></td><td>Cambia el texto.</td></tr>
+    <tr><td><code>app.set_html("#id", "&lt;b&gt;hola&lt;/b&gt;")</code></td><td>Cambia el contenido con HTML.</td></tr>
+    <tr><td><code>app.set_value("#id", "texto")</code></td><td>Cambia lo escrito en un input. Con <code>True</code>/<code>False</code> marca o desmarca una casilla.</td></tr>
+    <tr><td><code>app.set_attr("#foto", "src", "gato.png")</code></td><td>Cambia un atributo.</td></tr>
+    <tr><td><code>app.add_class("#id", "activo")</code></td><td>Añade una clase de CSS.</td></tr>
+    <tr><td><code>app.remove_class("#id", "activo")</code></td><td>Quita una clase de CSS.</td></tr>
+  </table>
+  <p>En el primer valor puedes usar cualquier selector de CSS: <code>"#id"</code>, <code>".clase"</code>, <code>"button"</code>... Si coincide con varios elementos, se cambian todos.</p>
+</section>
+
+<section id="vscode">
+  <h2>7. Plugin de Visual Studio Code</h2>
+  <p>Da colores, autocompletado y ayuda de HTML a los <code>.lahtml</code>, y de CSS a los <code>.lastyle</code>.</p>
+  <h3>Forma 1: desde el menú</h3>
+  <ol>
+    <li>Abre VS Code.</li>
+    <li>Pulsa el icono de <strong>Extensiones</strong> (los cuatro cuadritos, a la izquierda) o <span class="tecla">Ctrl</span> + <span class="tecla">Shift</span> + <span class="tecla">X</span>.</li>
+    <li>Arriba del panel, pulsa los <strong>tres puntos <code>...</code></strong>.</li>
+    <li>Elige <strong>Install from VSIX...</strong> (en español: <strong>Instalar desde VSIX...</strong>).</li>
+    <li>Abre <code>vscode\lahtml-0.1.0.vsix</code>, dentro de la carpeta de LAHtml.</li>
+  </ol>
+  <h3>Forma 2: con la paleta de comandos</h3>
+  <ol>
+    <li>Pulsa <span class="tecla">Ctrl</span> + <span class="tecla">Shift</span> + <span class="tecla">P</span>.</li>
+    <li>Escribe <code>vsix</code> y elige <strong>Extensions: Install from VSIX...</strong>.</li>
+    <li>Selecciona el archivo <code>.vsix</code>.</li>
+  </ol>
+  <h3>Forma 3: desde la terminal</h3>
+  <pre><code>code --install-extension C:\Claude\LAHtml\vscode\lahtml-0.1.0.vsix</code></pre>
+  <div class="ok"><strong>Para comprobarlo:</strong> abre <code>ejemplos\pagina.lahtml</code>. Al escribir <code>&lt;but</code> debe sugerirte <code>button</code>, y al escribir <code>&lt;/</code> debe cerrar la etiqueta.</div>
+  <p>Si también tienes instalada la extensión de LAStyle UI, no pasa nada: las dos tratan los <code>.lastyle</code> como CSS.</p>
+</section>
+
+<section id="intellij">
+  <h2>8. Plugin de IntelliJ IDEA</h2>
+  <ol>
+    <li>Abre <strong>File &gt; Settings</strong> (o <span class="tecla">Ctrl</span> + <span class="tecla">Alt</span> + <span class="tecla">S</span>).</li>
+    <li>Entra en <strong>Plugins</strong>.</li>
+    <li>Pulsa el <strong>engranaje ⚙</strong> de arriba y elige <strong>Install Plugin from Disk...</strong></li>
+    <li>Selecciona <code>intellij\lahtml-intellij.jar</code>.</li>
+    <li>Pulsa <strong>Restart IDE</strong> para reiniciar.</li>
+  </ol>
+  <p>Los <code>.lahtml</code> tendrán todo el soporte de HTML de IntelliJ. Los <code>.lastyle</code> tendrán soporte de CSS solo si tu IntelliJ lo incluye (Ultimate, WebStorm, PyCharm Professional).</p>
+</section>
+
+<section id="claude">
+  <h2>9. Plugin de Claude Code</h2>
+  <p>Enseña a Claude Code a hacer programas con LAHtml y añade el comando <code>/lahtml:nuevo</code>.</p>
+  <ol>
+    <li>Abre Claude Code en una terminal.</li>
+    <li>Escribe este comando, cambiando la ruta si tu carpeta es otra:
+      <pre><code>/plugin marketplace add C:\Claude\LAHtml\claude-plugin</code></pre></li>
+    <li>Después escribe:
+      <pre><code>/plugin install lahtml@lahtml-local</code></pre></li>
+    <li>Si te lo pide, reinicia Claude Code.</li>
+  </ol>
+  <h3>Cómo usarlo</h3>
+  <pre><code>/lahtml:nuevo un formulario de registro en Python</code></pre>
+  <p>Claude creará el <code>.lahtml</code>, el <code>.lastyle</code> y el programa. También puedes pedírselo con tus palabras.</p>
+</section>
+
+<section id="cpp">
+  <h2>10. Usarlo en C++</h2>
+  <h3>Qué necesitas instalar (una sola vez)</h3>
+  <ol>
+    <li><strong>Visual Studio 2022 Community</strong> (gratis, desde visualstudio.microsoft.com). En el instalador, marca <strong>"Desarrollo para el escritorio con C++"</strong>. Esto ya incluye el compilador y CMake.</li>
+    <li><strong>Git</strong>, desde git-scm.com, con las opciones por defecto.</li>
+  </ol>
+  <h3>Compilar el ejemplo</h3>
+  <ol>
+    <li>Abre <strong>Developer PowerShell for VS 2022</strong> desde el menú Inicio.</li>
+    <li>Escribe uno por uno:</li>
+  </ol>
+<pre><code>cd C:\Claude\LAHtml
+cmake -S cpp -B cpp\build
+cmake --build cpp\build --config Release
+cd cpp\build
+Release\ejemplo.exe</code></pre>
+  <p>La primera vez necesita internet, porque descarga la pieza que abre las ventanas. Si cambias <code>pagina.lahtml</code> o <code>estilo.lastyle</code>, vuelve a ejecutar los dos comandos <code>cmake</code> para que se copien junto al programa.</p>
+  <h3>Código</h3>
+<pre><code>#include "lahtml.hpp"
+
+int main() {
+    lahtml::App app("Mi app", 450, 300);
+    app.load("pagina.lahtml");
+    app.style_file("estilo.lastyle");
+    app.on_click("#saludar", [&amp;] {
+        app.set_text("#saludo", "Hola, " + app.value("nombre"));
+    });
+    app.run();
+}</code></pre>
+  <p>Los comandos son los mismos que en Python. Las diferencias: <code>value()</code> devuelve texto (en casillas, <code>"true"</code> o <code>"false"</code>) y para marcar una casilla se usa <code>set_checked("#id", true)</code>.</p>
+</section>
+
+<section id="errores">
+  <h2>11. Errores comunes</h2>
+  <table>
+    <tr><th>Lo que ves</th><th>Qué hacer</th></tr>
+    <tr><td><code>Python was not found</code></td><td>Python no está instalado. Ve al <a href="#python-instalar">paso 3</a>.</td></tr>
+    <tr><td><code>pip no se reconoce...</code></td><td>Usa <code>python -m pip</code> en lugar de <code>pip</code>. Si tampoco funciona, instala Python.</td></tr>
+    <tr><td>Instalaste Python pero sigue sin encontrarlo</td><td>Cierra la terminal y VS Code por completo y vuelve a abrirlos.</td></tr>
+    <tr><td><code>No module named 'lahtml'</code></td><td>Instala el paquete (<a href="#lastyle-instalar">paso 4</a>).</td></tr>
+    <tr><td><code>Falta el motor de ventanas</code> o <code>No module named 'webview'</code></td><td>Escribe <code>python -m pip install pywebview</code>.</td></tr>
+    <tr><td>Error largo que menciona <code>pythonnet</code> o <code>clr</code></td><td>Tu versión de Python puede ser demasiado nueva. Instala Python 3.13 y usa esa versión: <code>py install 3.13</code>, después <code>py -V:3.13 -m pip install dist\lahtml-0.1.0-py3-none-any.whl</code> y <code>py -V:3.13 mi_app.py</code>.</td></tr>
+    <tr><td><code>No se encuentra ningún proceso con el nombre...</code></td><td>Escribiste el texto del principio de la línea (<code>PS C:\...&gt;</code>). Escribe solo el comando.</td></tr>
+    <tr><td>Aparece <code>&gt;&gt;</code> y no pasa nada</td><td>Pulsa <span class="tecla">Ctrl</span> + <span class="tecla">C</span> y escribe los comandos de uno en uno.</td></tr>
+    <tr><td>Los archivos <code>.py</code> se abren con Blender u otro programa</td><td>Clic derecho en el archivo &gt; <strong>Abrir con</strong> &gt; <strong>Elegir otra aplicación</strong> &gt; Visual Studio Code &gt; marca <strong>"Usar siempre"</strong>. Para ejecutarlos, usa la terminal.</td></tr>
+    <tr><td>La ventana no aparece</td><td>Búscala en la barra de tareas. Comprueba que tu programa termina con <code>app.run()</code>.</td></tr>
+    <tr><td>El estilo no se aplica</td><td>Revisa que los selectores del CSS coincidan con los <code>id</code> y <code>class</code> del HTML, y que la ruta del <code>.lastyle</code> sea correcta.</td></tr>
+    <tr><td>Pulso un botón y no pasa nada</td><td>Comprueba que el <code>id</code> del HTML sea igual que el del código (<code>id="saludar"</code> y <code>"#saludar"</code>), y que <code>on_click</code> esté antes de <code>app.run()</code>.</td></tr>
+    <tr><td><code>FileNotFoundError</code> o <code>No existe el archivo</code></td><td>El <code>.lahtml</code> no está donde dice el código. Ejecuta el programa desde su carpeta o pon la ruta completa.</td></tr>
+  </table>
+</section>
+
+<section id="limites">
+  <h2>12. Límites de esta versión (0.1)</h2>
+  <ul>
+    <li>Con <code>app.html(...)</code> las imágenes con ruta relativa no cargan. Usa <code>app.load(...)</code> con un archivo.</li>
+    <li>Los <code>.lastyle</code> se cargan con <code>style_file()</code>. Dentro del HTML, con <code>&lt;link&gt;</code>, usa archivos <code>.css</code>.</li>
+    <li>En C++, mientras la ventana está abierta, aparece un archivo oculto <code>.lahtml-...html</code> junto a tu <code>.lahtml</code>. Se borra solo al cerrar.</li>
+    <li>En Mac y Linux el motor es otro (WebKit), y alguna propiedad muy nueva podría verse distinta.</li>
+  </ul>
+</section>
+
+<section id="licencias">
+  <h2>13. Licencias</h2>
+  <ul>
+    <li>LAHtml fue creado por <strong>Jhgv049</strong> y usa la licencia <strong>MIT</strong> (archivo <code>LICENSE</code>): puedes usarlo, cambiarlo y compartirlo, manteniendo el aviso de licencia.</li>
+    <li>HTML y CSS son estándares abiertos: usarlos no requiere ninguna licencia.</li>
+    <li>LAHtml necesita <strong>pywebview</strong> (licencia BSD) en Python y <strong>webview</strong> (licencia MIT) en C++. Sus avisos están en <code>LICENCIAS-TERCEROS.txt</code>.</li>
+    <li>Si repartes LAHtml, incluye siempre <code>LICENSE</code> y <code>LICENCIAS-TERCEROS.txt</code>.</li>
+    <li>Si repartes un programa de C++ ya compilado (<code>.exe</code>), añade también la licencia de Microsoft WebView2 (<code>LICENSE.txt</code> dentro de <code>cpp\build\_deps</code>).</li>
+  </ul>
+</section>
+
+</main>
+</div>
+</body>
+</html>

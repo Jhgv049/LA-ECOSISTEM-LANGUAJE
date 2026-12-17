@@ -1,0 +1,1 @@
+{ "name": "LAStyle", "scopeName": "source.lastyle", "patterns": [{ "include": "source.css" }] }
