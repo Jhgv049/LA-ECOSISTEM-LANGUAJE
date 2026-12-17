@@ -1,5 +1,24 @@
 # Cambios de LAStyle UI
 
+## 0.1.2
+- **Archivos de cualquier tamano.** Imagenes, audio y video de tu carpeta se cargan directamente
+  desde el archivo, sin meterse dentro de la ventana: ya no hay problema con videos grandes.
+  (Las fuentes siguen dentro de la pagina porque el motor web lo exige; pesan poco.)
+- **Recarga en vivo.** Si cambias un `.lastyle` o una imagen con la ventana abierta, se aplica
+  solo en menos de un segundo, sin cerrar la ventana ni perder lo que habia escrito.
+  Se puede apagar con `App(..., live=False)` (Python) o `app.set_live(false)` (C++).
+- **Mismo aspecto en todos los sistemas.**
+  - Python en Mac y Linux usa Chromium (el mismo tipo de motor que WebView2 en Windows) si esta
+    instalado: `python -m pip install "lastyle-0.1.2-py3-none-any.whl[chromium]"`.
+  - Se agregan solas las versiones `-webkit-` de las propiedades que algunos motores aun necesitan
+    (backdrop-filter, mask, user-select, appearance, background-clip...).
+  - Nuevo `app.normalize()`: CSS base opcional para que botones, campos y textos se vean igual.
+
+Para actualizar:
+
+    python -m pip install lastyle-0.1.2-py3-none-any.whl
+
+
 ## 0.1.1
 Quita las tres limitaciones de la 0.1.0:
 
@@ -17,10 +36,6 @@ Quita las tres limitaciones de la 0.1.0:
 - `set_attr` (Python) y `attr` (C++) cambian atributos aunque la ventana ya este abierta.
 
 Tus programas de la 0.1.0 siguen funcionando igual.
-
-Para actualizar:
-
-    python -m pip install lastyle-0.1.1-py3-none-any.whl
 
 ## 0.1.0
 - Primera version: CSS real en Python y C++.

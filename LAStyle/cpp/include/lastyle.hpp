@@ -1,17 +1,23 @@
-// LAStyle UI 0.1.1: CSS real para interfaces escritas en C++17 (usa webview/webview).
+// LAStyle UI 0.1.2: CSS real para interfaces escritas en C++17 (usa webview/webview).
 // Licencia MIT, Copyright (c) 2026 Jhgv049.
 #pragma once
+#include <atomic>
 #include <cctype>
+#include <cstdint>
+#include <chrono>
 #include <cstdlib>
 #include <filesystem>
 #include <fstream>
 #include <functional>
 #include <map>
 #include <memory>
+#include <mutex>
+#include <set>
 #include <regex>
 #include <sstream>
 #include <stdexcept>
 #include <string>
+#include <thread>
 #include <vector>
 #ifndef LASTYLE_NO_WINDOW
 #include "webview/webview.h"
@@ -83,33 +89,82 @@ inline std::string mime(std::string ext) {
     return it == tipos.end() ? "application/octet-stream" : it->second;
 }
 
-// Convierte una ruta local (relativa o absoluta) en datos dentro de la pagina.
-inline std::string data_uri(const std::string& value, const std::filesystem::path& base) {
+// Si valor es una ruta de tu computadora que existe, devuelve la ruta completa; si no, vacio.
+inline std::filesystem::path local_path(const std::string& value, const std::filesystem::path& base) {
     std::string v = value;
     while (!v.empty() && std::isspace(static_cast<unsigned char>(v.front()))) v.erase(0, 1);
     while (!v.empty() && std::isspace(static_cast<unsigned char>(v.back()))) v.pop_back();
-    if (v.empty() || v[0] == '#' || v.rfind("data:", 0) == 0 || v.rfind("//", 0) == 0) return value;
+    if (v.empty() || v[0] == '#' || v.rfind("data:", 0) == 0 || v.rfind("//", 0) == 0) return {};
     static const std::regex scheme("^[a-zA-Z][a-zA-Z0-9+.-]*:(?![\\\\/])");
-    if (std::regex_search(v, scheme)) return value;  // https:, mailto:...
-    std::string clean = v.substr(0, v.find_first_of("?#"));
-    std::filesystem::path p = std::filesystem::u8path(clean);
+    if (std::regex_search(v, scheme)) return {};  // https:, mailto:...
+    std::filesystem::path p = std::filesystem::u8path(v.substr(0, v.find_first_of("?#")));
     if (p.is_relative()) p = base / p;
     std::error_code ec;
-    if (!std::filesystem::is_regular_file(p, ec)) return value;
-    return "data:" + mime(p.extension().u8string()) + ";base64," + base64(read_file(p));
+    if (!std::filesystem::is_regular_file(p, ec)) return {};
+    return std::filesystem::weakly_canonical(p, ec);
 }
 
-inline std::string css_with_images(const std::string& css, const std::filesystem::path& base) {
+inline std::string file_url(const std::filesystem::path& p) {
+    std::string path = p.generic_u8string();
+    static const char* hex = "0123456789ABCDEF";
+    std::string out;
+    for (unsigned char c : path) {
+        if (std::isalnum(c) || c == '/' || c == '-' || c == '_' || c == '.' || c == '~' || c == ':') out += static_cast<char>(c);
+        else { out += '%'; out += hex[c >> 4]; out += hex[c & 15]; }
+    }
+    return (out.rfind("/", 0) == 0 ? "file://" : "file:///") + out;
+}
+
+inline long long mtime(const std::filesystem::path& p) {
+    std::error_code ec;
+    auto t = std::filesystem::last_write_time(p, ec);
+    return ec ? -1 : static_cast<long long>(t.time_since_epoch().count());
+}
+
+inline bool is_font(std::string ext) {
+    for (auto& c : ext) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+    return ext == ".woff" || ext == ".woff2" || ext == ".ttf" || ext == ".otf" || ext == ".eot";
+}
+
+// Imagenes, audio y video: enlace directo al archivo (sin limite de tamano).
+// Fuentes: dentro de la pagina (el motor no deja cargarlas de otra carpeta).
+inline std::string link(const std::string& value, const std::filesystem::path& base,
+                        std::set<std::filesystem::path>* watch = nullptr) {
+    std::filesystem::path p = local_path(value, base);
+    if (p.empty()) return value;
+    if (watch) watch->insert(p);
+    if (is_font(p.extension().u8string()))
+        return "data:" + mime(p.extension().u8string()) + ";base64," + base64(read_file(p));
+    return file_url(p) + "?v=" + std::to_string(mtime(p));
+}
+
+// Agrega la version -webkit- de las propiedades que algunos motores aun necesitan.
+inline std::string prefixes(const std::string& css) {
+    static const std::regex re(
+        R"((^|[;{\s])(backdrop-filter|mask-image|mask-size|mask-position|mask-repeat|mask|user-select|appearance|background-clip|text-size-adjust|box-decoration-break|text-stroke|text-fill-color|line-clamp)(\s*:\s*)([^;}]+))");
+    return std::regex_replace(css, re, "$1-webkit-$2$3$4; $2$3$4");
+}
+
+inline std::string process_css(const std::string& css, const std::filesystem::path& base,
+                               std::set<std::filesystem::path>* watch = nullptr) {
     static const std::regex url(R"(url\(\s*(['"]?)([^'")]+)\1\s*\))", std::regex::icase);
     std::string out;
-    auto begin = std::sregex_iterator(css.begin(), css.end(), url);
     size_t last = 0;
-    for (auto it = begin; it != std::sregex_iterator(); ++it) {
+    for (auto it = std::sregex_iterator(css.begin(), css.end(), url); it != std::sregex_iterator(); ++it) {
         out += css.substr(last, it->position() - last);
-        out += "url(\"" + data_uri((*it)[2].str(), base) + "\")";
+        out += "url(\"" + link((*it)[2].str(), base, watch) + "\")";
         last = it->position() + it->length();
     }
-    return out + css.substr(last);
+    return prefixes(out + css.substr(last));
+}
+
+// CSS opcional (app.normalize()) para que los controles se vean igual en todos los sistemas
+inline const char* normalize_css() {
+    return "*,*::before,*::after{box-sizing:border-box}"
+           "html{-webkit-text-size-adjust:100%;text-size-adjust:100%}"
+           "body{margin:0;-webkit-font-smoothing:antialiased}"
+           "button,input,select,textarea{font:inherit;color:inherit;margin:0}"
+           "img,video,canvas,svg{display:block;max-width:100%}";
 }
 
 // Lee el mensaje de un evento: [uid, "evento", {"uid": "valor" | true | false, ...}]
@@ -266,27 +321,52 @@ public:
 
     // CSS tal cual. Las url() con rutas de tu carpeta se cargan solas.
     void style(const std::string& css) {
-        std::string c = detail::css_with_images(css, base_);
-        css_ += c + "\n";
-        eval("(function(){var s=document.createElement('style');s.textContent=" + js_string(c) +
-             ";document.head.appendChild(s)})()");
+        styles_.push_back({"", css, base_});
+        update_css();
     }
     // Archivo .lastyle o .css. Sus url() se buscan junto a ese archivo.
+    // Si lo cambias con la ventana abierta, se aplica solo.
     void style_file(const std::string& path) {
         std::filesystem::path p = std::filesystem::u8path(path);
         if (p.is_relative() && !std::filesystem::is_regular_file(p)) p = base_ / p;
-        std::string text = detail::read_file(p);
-        if (text.rfind("\xEF\xBB\xBF", 0) == 0) text.erase(0, 3);
-        css_ += detail::css_with_images(text, std::filesystem::absolute(p).parent_path()) + "\n";
+        p = std::filesystem::absolute(p);
+        detail::read_file(p);  // avisa ya si no existe
+        styles_.push_back({p, "", p.parent_path()});
+        update_css();
+    }
+    // CSS base opcional para que botones, campos y textos se vean igual en Windows, Mac y Linux.
+    void normalize() {
+        styles_.insert(styles_.begin(), {"", detail::normalize_css(), base_});
+        update_css();
+    }
+    // Recarga en vivo de tus .lastyle e imagenes (activada por defecto).
+    void set_live(bool on) { live_ = on; }
+
+    std::string css() {
+        std::lock_guard<std::recursive_mutex> lock(watch_mutex_);
+        std::string all;
+        for (const auto& st : styles_) {
+            std::string text = st.css;
+            if (!st.file.empty()) {
+                watch_.insert(st.file);
+                try {
+                    text = detail::read_file(st.file);
+                } catch (const std::exception&) {
+                    continue;
+                }
+                if (text.rfind("\xEF\xBB\xBF", 0) == 0) text.erase(0, 3);
+            }
+            all += detail::process_css(text, st.base, &watch_) + "\n";
+        }
+        for (size_t p = all.find("</"); p != std::string::npos; p = all.find("</", p + 3))
+            all.replace(p, 2, "<\\/");
+        return all;
     }
 
-    std::string html() const {
-        std::string css = css_;
-        for (size_t p = css.find("</"); p != std::string::npos; p = css.find("</", p + 3))
-            css.replace(p, 2, "<\\/");
+    std::string html() {
         return "<!doctype html><html><head><meta charset=\"utf-8\"><title>" + escape(title_) +
-               "</title><style>" + css + "</style><script>" + script() + "</script></head>" +
-               elements_.front()->html() + "</html>";
+               "</title><style id=\"lastyle-css\">" + css() + "</style><script>" + script() +
+               "</script></head>" + elements_.front()->html() + "</html>";
     }
 
     // Para pruebas: procesa un mensaje como si viniera de la ventana.
@@ -312,9 +392,37 @@ public:
             handle_event(args);
             return "";
         });
-        w.set_html(html());
+        // La pagina se guarda en un archivo para poder enlazar imagenes y videos de cualquier tamano.
+        std::filesystem::path page = std::filesystem::temp_directory_path() /
+                                     ("lastyle-" + std::to_string(reinterpret_cast<std::uintptr_t>(this)) + ".html");
+        {
+            std::ofstream out(page, std::ios::binary);
+            out << html();
+        }
+        w.navigate(detail::file_url(page));
+        std::atomic<bool> open{true};
+        std::thread watcher;
+        if (live_) {
+            watcher = std::thread([this, &w, &open] {
+                auto before = dates();
+                while (open) {
+                    std::this_thread::sleep_for(std::chrono::milliseconds(400));
+                    auto now = dates();
+                    if (now == before) continue;
+                    std::set<std::filesystem::path> changed;
+                    for (const auto& kv : now)
+                        if (before.find(kv.first) == before.end() || before[kv.first] != kv.second) changed.insert(kv.first);
+                    before = now;
+                    w.dispatch([this, changed] { apply_changes(changed); });
+                }
+            });
+        }
         w.run();
+        open = false;
+        if (watcher.joinable()) watcher.join();
         window_ = nullptr;
+        std::error_code ec;
+        std::filesystem::remove(page, ec);
     }
 #endif
 
@@ -338,9 +446,32 @@ private:
         (void)js;
 #endif
     }
-    std::string title_, css_;
+    struct Style {
+        std::filesystem::path file;
+        std::string css;
+        std::filesystem::path base;
+    };
+    std::map<std::filesystem::path, long long> dates() {
+        std::lock_guard<std::recursive_mutex> lock(watch_mutex_);
+        std::map<std::filesystem::path, long long> out;
+        for (const auto& p : watch_) out[p] = detail::mtime(p);
+        return out;
+    }
+    void update_css() {
+#ifndef LASTYLE_NO_WINDOW
+        if (!window_) return;
+#endif
+        eval("document.getElementById('lastyle-css').textContent=" + js_string(css()));
+    }
+    void apply_changes(const std::set<std::filesystem::path>& changed);
+
+    std::string title_;
     int width_, height_;
+    bool live_ = true;
     std::filesystem::path base_;
+    std::vector<Style> styles_;
+    std::set<std::filesystem::path> watch_;
+    std::recursive_mutex watch_mutex_;
     std::vector<std::unique_ptr<Element>> elements_;
     std::map<std::string, std::string> values_;
 #ifndef LASTYLE_NO_WINDOW
@@ -366,7 +497,9 @@ inline Element& Element::add_html(const std::string& html) {
 }
 
 inline std::string Element::attr_value(const std::string& name, const std::string& value) const {
-    return detail::is_path_attr(name) ? detail::data_uri(value, app_->base_) : value;
+    if (!detail::is_path_attr(name)) return value;
+    std::lock_guard<std::recursive_mutex> lock(app_->watch_mutex_);
+    return detail::link(value, app_->base_, &app_->watch_);
 }
 
 inline Element& Element::attr(const std::string& name, const std::string& value) {
@@ -435,6 +568,24 @@ inline std::string Element::html() const {
     out += escape(text_);
     for (const auto& c : children_) out += c.element ? c.element->html() : c.html;
     return out + "</" + tag_ + ">";
+}
+
+inline void App::apply_changes(const std::set<std::filesystem::path>& changed) {
+    std::string js;
+    {
+        std::lock_guard<std::recursive_mutex> lock(watch_mutex_);
+        js = "document.getElementById('lastyle-css').textContent=" + js_string(css()) + ";";
+        for (const auto& el : elements_) {
+            for (const auto& a : el->attrs_) {
+                if (!detail::is_path_attr(a.first)) continue;
+                std::filesystem::path p = detail::local_path(a.second, base_);
+                if (!p.empty() && changed.count(p))
+                    js += el->sel() + ".setAttribute(" + js_string(a.first) + "," +
+                          js_string(el->attr_value(a.first, a.second)) + ");";
+            }
+        }
+    }
+    eval(js);
 }
 
 }  // namespace lastyle

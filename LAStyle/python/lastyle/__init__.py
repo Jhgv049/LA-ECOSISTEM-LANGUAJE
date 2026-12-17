@@ -3,11 +3,14 @@ import base64
 import html as _html
 import json
 import mimetypes
+import os
 import re
 import sys
+import threading
+import time
 from pathlib import Path
 
-__version__ = "0.1.1"
+__version__ = "0.1.2"
 __all__ = ["App", "Element"]
 
 _VOID = {"input", "img", "br", "hr", "source", "meta", "link", "wbr"}
@@ -41,22 +44,60 @@ def _carpeta_base():
     return Path(archivo).resolve().parent if archivo else Path.cwd()
 
 
-def _data_uri(valor, base):
-    """Convierte una ruta local (relativa o absoluta) en datos dentro de la pagina."""
+_FUENTES = {".woff", ".woff2", ".ttf", ".otf", ".eot"}
+_PREFIJOS = ("backdrop-filter", "mask-image", "mask-size", "mask-position", "mask-repeat", "mask",
+             "user-select", "appearance", "background-clip", "text-size-adjust",
+             "box-decoration-break", "text-stroke", "text-fill-color", "line-clamp")
+_PREFIJO_RE = re.compile(r"(^|[;{\s])(" + "|".join(re.escape(p) for p in _PREFIJOS) + r")(\s*:\s*)([^;}]+)", re.M)
+
+# CSS opcional (app.normalize()) para que los controles se vean igual en todos los sistemas
+_NORMALIZAR = """
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { margin: 0; -webkit-font-smoothing: antialiased; }
+button, input, select, textarea { font: inherit; color: inherit; margin: 0; }
+img, video, canvas, svg { display: block; max-width: 100%; }
+"""
+
+
+def _ruta_local(valor, base):
+    """Devuelve la ruta del archivo si valor es una ruta de tu computadora; si no, None."""
     v = valor.strip()
     if not v or v.startswith(("#", "data:", "//")) or re.match(r"^[a-zA-Z][a-zA-Z0-9+.-]*:(?![\\/])", v):
-        return valor  # ya es una URL (https:, data:, mailto:...) o un ancla
+        return None  # ya es una URL (https:, data:, mailto:...) o un ancla
     ruta = Path(v.split("?")[0].split("#")[0])
     if not ruta.is_absolute():
         ruta = Path(base) / ruta
-    if not ruta.is_file():
-        return valor
+    return ruta.resolve() if ruta.is_file() else None
+
+
+def _data_uri(ruta):
     tipo = _TIPOS.get(ruta.suffix.lower()) or mimetypes.guess_type(ruta.name)[0] or "application/octet-stream"
     return f"data:{tipo};base64," + base64.b64encode(ruta.read_bytes()).decode("ascii")
 
 
-def _css_con_imagenes(css, base):
-    return _URL_CSS.sub(lambda m: f'url("{_data_uri(m.group(2), base)}")', css)
+def _enlace(valor, base, vigilar=None):
+    """Imagenes, audio y video: enlace directo al archivo (sin limite de tamano).
+    Fuentes: dentro de la pagina (el motor no deja cargarlas de otra carpeta)."""
+    ruta = _ruta_local(valor, base)
+    if ruta is None:
+        return valor
+    if vigilar is not None:
+        vigilar.add(ruta)
+    if ruta.suffix.lower() in _FUENTES:
+        return _data_uri(ruta)
+    return ruta.as_uri() + f"?v={ruta.stat().st_mtime_ns}"
+
+
+def _prefijos(css):
+    """Agrega la version -webkit- de las propiedades que algunos motores aun necesitan."""
+    return _PREFIJO_RE.sub(lambda m: f"{m.group(1)}-webkit-{m.group(2)}{m.group(3)}{m.group(4)}; "
+                                     f"{m.group(2)}{m.group(3)}{m.group(4)}", css)
+
+
+def _procesar_css(css, base, vigilar=None):
+    css = _URL_CSS.sub(lambda m: f'url("{_enlace(m.group(2), base, vigilar)}")', css)
+    return _prefijos(css)
 
 
 class _Html:
@@ -170,7 +211,7 @@ class Element:
 
     def _attr_value(self, name, value):
         value = str(value)
-        return _data_uri(value, self.app.base) if name.lower() in _RUTA_ATTRS else value
+        return _enlace(value, self.app.base, self.app._vigilar) if name.lower() in _RUTA_ATTRS else value
 
     def html(self):
         attrs = "".join(f' {k}="{_html.escape(self._attr_value(k, v))}"' for k, v in self.attrs.items())
@@ -197,29 +238,59 @@ class _Api:
 
 
 class App:
-    def __init__(self, title="LAStyle UI", width=800, height=600):
+    def __init__(self, title="LAStyle UI", width=800, height=600, live=True, engine="auto"):
+        """live: aplica solo los cambios de tus .lastyle e imagenes mientras la ventana esta abierta.
+        engine: "auto" usa Chromium en Mac y Linux si esta instalado (igual que Windows); "system" no."""
         self.title, self.width, self.height = title, width, height
-        self._elements, self._styles, self._window = [], [], None
+        self.live, self.engine = live, engine
+        self._elements, self._estilos, self._window = [], [], None
         self._values = {}
+        self._vigilar = set()
+        self._abierta = False
         self.base = _carpeta_base()  # carpeta desde la que se buscan imagenes y archivos
         self.body = Element(self, "body")
 
+    # --- CSS ---
     def style(self, css):
         """Agrega CSS tal cual. Las url() con rutas de tu carpeta se cargan solas."""
-        css = _css_con_imagenes(str(css), self.base)
-        self._styles.append(css)
-        if self._window:
-            self._js(f"(function(){{var s=document.createElement('style');s.textContent={json.dumps(css)};"
-                     f"document.head.appendChild(s)}})()")
+        self._estilos.append({"archivo": None, "css": str(css), "base": self.base})
+        self._actualizar_css()
 
     def style_file(self, path):
-        """Carga un archivo .lastyle o .css. Sus url() se buscan junto a ese archivo."""
+        """Carga un archivo .lastyle o .css. Sus url() se buscan junto a ese archivo.
+        Si lo cambias con la ventana abierta, se aplica solo."""
         p = Path(path)
         if not p.is_absolute() and not p.is_file():
             p = self.base / p
-        texto = p.read_text(encoding="utf-8-sig")
-        self._styles.append(_css_con_imagenes(texto, p.resolve().parent))
+        p = p.resolve()
+        p.read_text(encoding="utf-8-sig")  # avisa ya si no existe
+        self._estilos.append({"archivo": p, "css": None, "base": p.parent})
+        self._actualizar_css()
 
+    def normalize(self):
+        """CSS base opcional para que botones, campos y textos se vean igual en Windows, Mac y Linux."""
+        self._estilos.insert(0, {"archivo": None, "css": _NORMALIZAR, "base": self.base})
+        self._actualizar_css()
+
+    def _css(self):
+        partes = []
+        for e in self._estilos:
+            if e["archivo"] is not None:
+                self._vigilar.add(e["archivo"])
+                try:
+                    texto = e["archivo"].read_text(encoding="utf-8-sig")
+                except OSError:
+                    continue
+            else:
+                texto = e["css"]
+            partes.append(_procesar_css(texto, e["base"], self._vigilar))
+        return re.sub(r"(?i)</(style)", r"<\\/\1", "\n".join(partes))
+
+    def _actualizar_css(self):
+        if self._window:
+            self._js(f"document.getElementById('lastyle-css').textContent={json.dumps(self._css())}")
+
+    # --- HTML ---
     def add(self, tag, text="", **kw):
         return self.body.add(tag, text, **kw)
 
@@ -233,20 +304,82 @@ class App:
             self._window.evaluate_js(code)
 
     def html(self):
-        css = re.sub(r"(?i)</(style)", r"<\\/\1", "\n".join(self._styles))
         script = _SCRIPT.replace("__SEND__", "window.pywebview.api.event")
         return (f'<!doctype html><html><head><meta charset="utf-8">'
-                f"<title>{_html.escape(self.title)}</title><style>{css}</style>"
+                f"<title>{_html.escape(self.title)}</title><style id=\"lastyle-css\">{self._css()}</style>"
                 f"<script>{script}</script></head>"
                 f"{self.body.html()}</html>")
+
+    # --- Recarga en vivo ---
+    def _fechas(self):
+        fechas = {}
+        for ruta in list(self._vigilar):
+            try:
+                fechas[ruta] = ruta.stat().st_mtime_ns
+            except OSError:
+                fechas[ruta] = None
+        return fechas
+
+    def _vigilar_cambios(self):
+        antes = self._fechas()
+        while self._abierta:
+            time.sleep(0.4)
+            ahora = self._fechas()
+            if ahora == antes:
+                continue
+            cambiados = [r for r in ahora if ahora[r] != antes.get(r)]
+            antes = ahora
+            try:
+                self._actualizar_css()
+                for el in self._elements:
+                    for nombre, valor in el.attrs.items():
+                        ruta = _ruta_local(str(valor), self.base) if nombre.lower() in _RUTA_ATTRS else None
+                        if ruta is not None and ruta in cambiados:
+                            self._js(f"{el._sel()}.setAttribute({json.dumps(nombre)},"
+                                     f"{json.dumps(el._attr_value(nombre, valor))})")
+                print("LAStyle UI: actualizado (" + ", ".join(r.name for r in cambiados) + ")", flush=True)
+            except Exception as e:  # noqa: BLE001
+                print(f"LAStyle UI: no se pudo actualizar: {e}", flush=True)
+
+    # --- Ventana ---
+    def _motor(self):
+        if self.engine != "auto" or sys.platform == "win32":
+            return None
+        try:  # Chromium (igual que WebView2 en Windows) si esta instalado: pip install "lastyle[chromium]"
+            import qtpy  # noqa: F401
+            from qtpy import QtWebEngineWidgets  # noqa: F401
+            return "qt"
+        except Exception:  # noqa: BLE001
+            return None
 
     def run(self):
         try:
             import webview
         except ImportError:
             raise SystemExit("Falta el motor de ventanas. Instala con: python -m pip install pywebview")
+        carpeta = Path.home() / ".lastyle" / "ventanas"
+        carpeta.mkdir(parents=True, exist_ok=True)
+        for vieja in carpeta.glob("ventana-*.html"):  # restos de ventanas cerradas a la fuerza
+            try:
+                if time.time() - vieja.stat().st_mtime > 86400:
+                    vieja.unlink()
+            except OSError:
+                pass
+        pagina = carpeta / f"ventana-{os.getpid()}.html"
+        pagina.write_text(self.html(), encoding="utf-8")
         self._window = webview.create_window(
-            self.title, html=self.html(), js_api=_Api(self),
+            self.title, url=pagina.as_uri(), js_api=_Api(self),
             width=self.width, height=self.height)
-        webview.start()
-        self._window = None
+        self._abierta = True
+        try:
+            if self.live:
+                webview.start(self._vigilar_cambios, gui=self._motor())
+            else:
+                webview.start(gui=self._motor())
+        finally:
+            self._abierta = False
+            self._window = None
+            try:
+                pagina.unlink()
+            except OSError:
+                pass

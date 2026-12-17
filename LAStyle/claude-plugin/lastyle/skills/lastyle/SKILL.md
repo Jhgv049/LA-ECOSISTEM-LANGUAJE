@@ -2,7 +2,7 @@
 name: lastyle
 description: LAStyle UI. Usar al crear o editar archivos .lastyle o interfaces con la libreria LAStyle UI en C++ o Python.
 ---
-# LAStyle UI (0.1.1)
+# LAStyle UI (0.1.2)
 Un archivo `.lastyle` es CSS estandar sin cambios. No inventes propiedades ni sintaxis.
 La interfaz se arma con codigo y se pinta con el motor web del sistema.
 
@@ -20,7 +20,12 @@ La interfaz se arma con codigo y se pinta con el motor web del sistema.
 - `el.add_html(...)`, `el.set_html(...)`, `el.set_text(...)`, `el.value()`, `el.checked()`, `el.set_value(...)`, `el.set_checked(...)`
 - `app.run()`, `app.html()`. Compilar con `cpp/CMakeLists.txt` (descarga webview 0.12.0; MSVC con /utf-8)
 
+## Recarga en vivo y motores (0.1.2)
+- Cambios en .lastyle e imagenes se aplican solos con la ventana abierta (Python `App(..., live=False)`, C++ `app.set_live(false)` para apagar).
+- `app.normalize()` agrega un CSS base para que los controles se vean igual en todos los sistemas.
+- Prefijos -webkit- automaticos. Python en Mac/Linux usa Chromium si esta instalado (extra `[chromium]`).
+
 ## Rutas locales
-- `url()` en CSS y `src`/`href`/`poster` con rutas de la carpeta se incrustan solas.
+- `url()` en CSS y `src`/`href`/`poster` con rutas de la carpeta se cargan solas, sin limite de tamano (fuentes van dentro de la pagina).
 - Rutas de un `.lastyle`: junto a ese archivo. Las demas: junto al programa (Python) o carpeta actual/`set_base` (C++).
 - El soporte de CSS depende del motor: WebView2 (Windows), WebKit (macOS y Linux).

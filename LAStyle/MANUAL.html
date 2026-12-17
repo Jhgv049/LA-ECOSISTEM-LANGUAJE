@@ -37,7 +37,7 @@
 <body>
 <header>
   <h1>LAStyle UI</h1>
-  <p>Manual de instrucciones: CSS de verdad para programas en Python y C++ · versión 0.1.1</p>
+  <p>Manual de instrucciones: CSS de verdad para programas en Python y C++ · versión 0.1.2</p>
 </header>
 
 <div class="contenedor">
@@ -128,9 +128,9 @@
   <h2>4. Instalar LAStyle UI</h2>
   <p>En una terminal, ve a la carpeta de LAStyle UI e instala el paquete:</p>
   <pre><code>cd C:\Claude\LAStyle
-python -m pip install dist\lastyle-0.1.1-py3-none-any.whl</code></pre>
+python -m pip install dist\lastyle-0.1.2-py3-none-any.whl</code></pre>
   <p>Esto instala LAStyle UI y descarga solo <strong>pywebview</strong>, la pieza que abre las ventanas.</p>
-  <div class="ok">Sabrás que funcionó si al final aparece <code>Successfully installed ... lastyle-0.1.1 ...</code>.</div>
+  <div class="ok">Sabrás que funcionó si al final aparece <code>Successfully installed ... lastyle-0.1.2 ...</code>.</div>
   <p>Una vez instalado, puedes usar LAStyle UI en programas guardados en cualquier carpeta.</p>
 </section>
 
@@ -223,6 +223,17 @@ app.add("img", attrs={"src": "fotos/gato.png"})</code></pre>
   </ul>
   <h3>El CSS se aplica a todo</h3>
   <p>El CSS se aplica tanto a lo que creas con <code>add()</code> como al HTML que añades con <code>add_html()</code>, y también a <code>body</code>, <code>html</code> y <code>:root</code>.</p>
+  <h3>Recarga en vivo (nuevo en 0.1.2)</h3>
+  <p>Con el programa abierto, cambia tu <code>.lastyle</code> o una imagen y guarda con <span class="tecla">Ctrl</span> + <span class="tecla">S</span>: <strong>la ventana se actualiza sola</strong> en menos de un segundo, sin cerrarse y sin perder lo que habías escrito. Para apagarlo: <code>App("Título", 800, 600, live=False)</code> en Python o <code>app.set_live(false);</code> en C++.</p>
+  <h3>Videos e imágenes grandes (nuevo en 0.1.2)</h3>
+  <p>Las imágenes, el audio y los videos se cargan directamente desde tu carpeta, así que no importa su tamaño:</p>
+<pre><code>app.add("video", attrs={"src": "mi-video.mp4", "controls": "", "autoplay": "", "muted": ""})</code></pre>
+  <h3>Que se vea igual en todos los sistemas (nuevo en 0.1.2)</h3>
+  <ul>
+    <li>LAStyle UI añade sola la versión <code>-webkit-</code> de las propiedades que lo necesitan (<code>backdrop-filter</code>, <code>mask</code>, <code>user-select</code>, <code>appearance</code>...).</li>
+    <li><code>app.normalize()</code> añade un CSS base para que botones, campos y textos se vean igual en Windows, Mac y Linux. Ponlo antes de tus estilos.</li>
+    <li>En <strong>Mac y Linux con Python</strong>, instala Chromium para usar el mismo tipo de motor que Windows: <code>python -m pip install "dist\lastyle-0.1.2-py3-none-any.whl[chromium]"</code>.</li>
+  </ul>
   <p class="aviso">Si usas <code>style_file</code> con una ruta relativa, se busca junto a tu programa.</p>
 </section>
 
@@ -341,7 +352,7 @@ int main() {
     <tr><td>Instalaste Python pero sigue sin encontrarlo</td><td>Cierra la terminal y VS Code por completo y vuelve a abrirlos.</td></tr>
     <tr><td><code>No module named 'lastyle'</code></td><td>Instala el paquete (<a href="#lastyle-instalar">paso 4</a>).</td></tr>
     <tr><td><code>Falta el motor de ventanas</code> o <code>No module named 'webview'</code></td><td>Escribe <code>python -m pip install pywebview</code>.</td></tr>
-    <tr><td>Error largo que menciona <code>pythonnet</code> o <code>clr</code></td><td>Tu versión de Python puede ser demasiado nueva. Instala Python 3.13 y usa esa versión: <code>py install 3.13</code>, después <code>py -V:3.13 -m pip install dist\lastyle-0.1.1-py3-none-any.whl</code> y <code>py -V:3.13 mi_app.py</code>.</td></tr>
+    <tr><td>Error largo que menciona <code>pythonnet</code> o <code>clr</code></td><td>Tu versión de Python puede ser demasiado nueva. Instala Python 3.13 y usa esa versión: <code>py install 3.13</code>, después <code>py -V:3.13 -m pip install dist\lastyle-0.1.2-py3-none-any.whl</code> y <code>py -V:3.13 mi_app.py</code>.</td></tr>
     <tr><td><code>No se encuentra ningún proceso con el nombre...</code></td><td>Escribiste el texto del principio de la línea (<code>PS C:\...&gt;</code>). Escribe solo el comando.</td></tr>
     <tr><td>Aparece <code>&gt;&gt;</code> y no pasa nada</td><td>Pulsa <span class="tecla">Ctrl</span> + <span class="tecla">C</span> y escribe los comandos de uno en uno.</td></tr>
     <tr><td>Los archivos <code>.py</code> se abren con Blender u otro programa</td><td>Clic derecho en el archivo &gt; <strong>Abrir con</strong> &gt; <strong>Elegir otra aplicación</strong> &gt; Visual Studio Code &gt; marca <strong>"Usar siempre"</strong>. Para ejecutarlos, usa la terminal.</td></tr>
@@ -351,11 +362,10 @@ int main() {
 </section>
 
 <section id="limites">
-  <h2>12. Límites de esta versión (0.1.1)</h2>
+  <h2>12. Límites de esta versión (0.1.2)</h2>
   <ul>
-    <li>Las imágenes y archivos de tu carpeta se meten dentro de la ventana al abrirla. Funcionan muy bien con imágenes, iconos y fuentes; evita videos muy grandes.</li>
-    <li>Si cambias un <code>.lastyle</code> o una imagen, cierra y vuelve a abrir el programa para ver el cambio.</li>
-    <li>En Mac y Linux el motor es otro (WebKit), y alguna propiedad muy nueva podría verse distinta.</li>
+    <li>La recarga en vivo aplica los cambios de tus <code>.lastyle</code> e imágenes. Si cambias el código de Python o C++, cierra y vuelve a abrir el programa.</li>
+    <li>En <strong>C++ en Mac y Linux</strong>, el motor lo pone el sistema (WebKit). LAStyle UI añade los prefijos <code>-webkit-</code>, pero alguna propiedad muy nueva podría verse distinta. En Windows y en Python con Chromium se ve igual.</li>
   </ul>
 </section>
 
