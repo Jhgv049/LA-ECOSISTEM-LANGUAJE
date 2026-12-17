@@ -1,4 +1,6 @@
-// LAStyle UI 0.1.2: CSS real para interfaces escritas en C++17 (usa webview/webview).
+// LAStyle UI 0.1.3: CSS real para interfaces escritas en C++17.
+// Motor: WebView2 en Windows (webview/webview). En Mac y Linux, Chromium (Qt WebEngine) si compilas
+// con LASTYLE_QT (CMake lo activa solo si Qt 6 esta instalado); si no, WebKit (webview/webview).
 // Licencia MIT, Copyright (c) 2026 Jhgv049.
 #pragma once
 #include <atomic>
@@ -20,7 +22,16 @@
 #include <thread>
 #include <vector>
 #ifndef LASTYLE_NO_WINDOW
+#if defined(LASTYLE_QT)
+#include <QApplication>
+#include <QMetaObject>
+#include <QUrl>
+#include <QWebEnginePage>
+#include <QWebEngineSettings>
+#include <QWebEngineView>
+#else
 #include "webview/webview.h"
+#endif
 #endif
 
 namespace lastyle {
@@ -259,6 +270,23 @@ inline bool is_path_attr(std::string n) {
 
 class App;
 
+#if !defined(LASTYLE_NO_WINDOW) && defined(LASTYLE_QT)
+namespace detail {
+// Pagina de Chromium que recibe los eventos (clics, escritura...) desde el JavaScript.
+class QtPage : public QWebEnginePage {
+public:
+    QtPage(App* app, QObject* parent) : QWebEnginePage(parent), app_(app) {}
+
+protected:
+    void javaScriptConsoleMessage(JavaScriptConsoleMessageLevel, const QString& message, int,
+                                  const QString&) override;
+
+private:
+    App* app_;
+};
+}  // namespace detail
+#endif
+
 class Element {
 public:
     // Agrega un elemento hijo. tag y nombres de atributos deben venir de tu codigo.
@@ -384,6 +412,36 @@ public:
 
 #ifndef LASTYLE_NO_WINDOW
     void run() {
+        // La pagina se guarda en un archivo para poder enlazar imagenes y videos de cualquier tamano.
+        std::filesystem::path page = std::filesystem::temp_directory_path() /
+                                     ("lastyle-" + std::to_string(reinterpret_cast<std::uintptr_t>(this)) + ".html");
+        {
+            std::ofstream out(page, std::ios::binary);
+            out << html();
+        }
+        std::atomic<bool> open{true};
+        std::thread watcher;
+#if defined(LASTYLE_QT)
+        static int argc = 1;
+        static char name[] = "lastyle";
+        static char* argv[] = {name, nullptr};
+        QCoreApplication::setAttribute(Qt::AA_ShareOpenGLContexts);
+        QApplication qapp(argc, argv);
+        QWebEngineView view;
+        auto* qpage = new detail::QtPage(this, &view);
+        qpage->settings()->setAttribute(QWebEngineSettings::LocalContentCanAccessFileUrls, true);
+        view.setPage(qpage);
+        view.setWindowTitle(QString::fromStdString(title_));
+        view.resize(width_, height_);
+        window_ = qpage;
+        view.load(QUrl::fromLocalFile(QString::fromStdString(page.u8string())));
+        view.show();
+        if (live_)
+            watcher = start_watcher(open, [&view](std::function<void()> fn) {
+                QMetaObject::invokeMethod(&view, std::move(fn), Qt::QueuedConnection);
+            });
+        qapp.exec();
+#else
         webview::webview w(false, nullptr);
         window_ = &w;
         w.set_title(title_);
@@ -392,38 +450,37 @@ public:
             handle_event(args);
             return "";
         });
-        // La pagina se guarda en un archivo para poder enlazar imagenes y videos de cualquier tamano.
-        std::filesystem::path page = std::filesystem::temp_directory_path() /
-                                     ("lastyle-" + std::to_string(reinterpret_cast<std::uintptr_t>(this)) + ".html");
-        {
-            std::ofstream out(page, std::ios::binary);
-            out << html();
-        }
         w.navigate(detail::file_url(page));
-        std::atomic<bool> open{true};
-        std::thread watcher;
-        if (live_) {
-            watcher = std::thread([this, &w, &open] {
-                auto before = dates();
-                while (open) {
-                    std::this_thread::sleep_for(std::chrono::milliseconds(400));
-                    auto now = dates();
-                    if (now == before) continue;
-                    std::set<std::filesystem::path> changed;
-                    for (const auto& kv : now)
-                        if (before.find(kv.first) == before.end() || before[kv.first] != kv.second) changed.insert(kv.first);
-                    before = now;
-                    w.dispatch([this, changed] { apply_changes(changed); });
-                }
-            });
-        }
+        if (live_)
+            watcher = start_watcher(open, [&w](std::function<void()> fn) { w.dispatch(std::move(fn)); });
         w.run();
+#endif
         open = false;
         if (watcher.joinable()) watcher.join();
         window_ = nullptr;
         std::error_code ec;
         std::filesystem::remove(page, ec);
     }
+
+private:
+    // Vigila tus .lastyle e imagenes; cuando cambian, aplica los cambios en la ventana.
+    std::thread start_watcher(std::atomic<bool>& open, std::function<void(std::function<void()>)> dispatch) {
+        return std::thread([this, &open, dispatch] {
+            auto before = dates();
+            while (open) {
+                std::this_thread::sleep_for(std::chrono::milliseconds(400));
+                auto now = dates();
+                if (now == before) continue;
+                std::set<std::filesystem::path> changed;
+                for (const auto& kv : now)
+                    if (before.find(kv.first) == before.end() || before[kv.first] != kv.second) changed.insert(kv.first);
+                before = now;
+                dispatch([this, changed] { apply_changes(changed); });
+            }
+        });
+    }
+
+public:
 #endif
 
 private:
@@ -433,7 +490,11 @@ private:
                "select[data-las]').forEach(function(e){o[e.getAttribute('data-las')]=(e.type==='checkbox'||"
                "e.type==='radio')?e.checked:e.value;});return o;}"
                "function __las(uid,ev,e){if(ev==='submit'&&e)e.preventDefault();"
+#if defined(LASTYLE_QT)
+               "console.log('\\u0001lastyle:'+JSON.stringify([uid,ev,__lasVals()]));}";
+#else
                "__lastyle_event(uid,ev,__lasVals());}";
+#endif
     }
     Element& create(const std::string& tag, const std::string& text) {
         elements_.emplace_back(new Element(this, tag, text, static_cast<int>(elements_.size())));
@@ -441,7 +502,11 @@ private:
     }
     void eval(const std::string& js) {
 #ifndef LASTYLE_NO_WINDOW
+#if defined(LASTYLE_QT)
+        if (window_) window_->runJavaScript(QString::fromStdString(js));
+#else
         if (window_) window_->eval(js);
+#endif
 #else
         (void)js;
 #endif
@@ -475,7 +540,11 @@ private:
     std::vector<std::unique_ptr<Element>> elements_;
     std::map<std::string, std::string> values_;
 #ifndef LASTYLE_NO_WINDOW
+#if defined(LASTYLE_QT)
+    QWebEnginePage* window_ = nullptr;
+#else
     webview::webview* window_ = nullptr;
+#endif
 #endif
 };
 
@@ -587,5 +656,14 @@ inline void App::apply_changes(const std::set<std::filesystem::path>& changed) {
     }
     eval(js);
 }
+
+#if !defined(LASTYLE_NO_WINDOW) && defined(LASTYLE_QT)
+inline void detail::QtPage::javaScriptConsoleMessage(JavaScriptConsoleMessageLevel, const QString& message,
+                                                     int, const QString&) {
+    const std::string tag = "\x01lastyle:";
+    std::string m = message.toStdString();
+    if (m.rfind(tag, 0) == 0) app_->handle_event(m.substr(tag.size()));
+}
+#endif
 
 }  // namespace lastyle

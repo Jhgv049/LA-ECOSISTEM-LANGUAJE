@@ -1,5 +1,24 @@
 # Cambios de LAStyle UI
 
+## 0.1.3
+- **Recarga en vivo del codigo en Python.** Guarda tu `.py` (o cualquier `.py` de tu carpeta) y el
+  programa se reinicia solo, en la misma posicion. Si el codigo tiene un error de escritura, lo
+  muestra y no reinicia hasta que lo corrijas. Si el programa se cierra por un error, espera a que
+  lo corrijas y lo vuelve a abrir. Se apaga con `App(..., live=False)`.
+- **Recarga en vivo del codigo en C++.** Nuevo comando que vigila tus `.cpp`/`.hpp`, compila al
+  guardar y reabre el programa (si hay un error, lo muestra y deja abierto el que funcionaba):
+
+      python -m lastyle dev --compilar "cmake --build cpp\build --config Release" --ejecutar "Release\ejemplo.exe" --en cpp\build --vigilar ejemplos cpp\include
+
+- **Chromium en C++ en Mac y Linux.** Si Qt 6 esta instalado, CMake usa Qt WebEngine (Chromium),
+  el mismo tipo de motor que Windows y que Python: se ve igual en todos los sistemas.
+  Sin Qt, sigue usando el motor del sistema. Se puede apagar con `-DLASTYLE_CHROMIUM=OFF`.
+
+Para actualizar:
+
+    python -m pip install lastyle-0.1.3-py3-none-any.whl
+
+
 ## 0.1.2
 - **Archivos de cualquier tamano.** Imagenes, audio y video de tu carpeta se cargan directamente
   desde el archivo, sin meterse dentro de la ventana: ya no hay problema con videos grandes.
@@ -13,10 +32,6 @@
   - Se agregan solas las versiones `-webkit-` de las propiedades que algunos motores aun necesitan
     (backdrop-filter, mask, user-select, appearance, background-clip...).
   - Nuevo `app.normalize()`: CSS base opcional para que botones, campos y textos se vean igual.
-
-Para actualizar:
-
-    python -m pip install lastyle-0.1.2-py3-none-any.whl
 
 
 ## 0.1.1

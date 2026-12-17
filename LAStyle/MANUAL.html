@@ -37,7 +37,7 @@
 <body>
 <header>
   <h1>LAStyle UI</h1>
-  <p>Manual de instrucciones: CSS de verdad para programas en Python y C++ · versión 0.1.2</p>
+  <p>Manual de instrucciones: CSS de verdad para programas en Python y C++ · versión 0.1.3</p>
 </header>
 
 <div class="contenedor">
@@ -128,9 +128,9 @@
   <h2>4. Instalar LAStyle UI</h2>
   <p>En una terminal, ve a la carpeta de LAStyle UI e instala el paquete:</p>
   <pre><code>cd C:\Claude\LAStyle
-python -m pip install dist\lastyle-0.1.2-py3-none-any.whl</code></pre>
+python -m pip install dist\lastyle-0.1.3-py3-none-any.whl</code></pre>
   <p>Esto instala LAStyle UI y descarga solo <strong>pywebview</strong>, la pieza que abre las ventanas.</p>
-  <div class="ok">Sabrás que funcionó si al final aparece <code>Successfully installed ... lastyle-0.1.2 ...</code>.</div>
+  <div class="ok">Sabrás que funcionó si al final aparece <code>Successfully installed ... lastyle-0.1.3 ...</code>.</div>
   <p>Una vez instalado, puedes usar LAStyle UI en programas guardados en cualquier carpeta.</p>
 </section>
 
@@ -223,8 +223,13 @@ app.add("img", attrs={"src": "fotos/gato.png"})</code></pre>
   </ul>
   <h3>El CSS se aplica a todo</h3>
   <p>El CSS se aplica tanto a lo que creas con <code>add()</code> como al HTML que añades con <code>add_html()</code>, y también a <code>body</code>, <code>html</code> y <code>:root</code>.</p>
-  <h3>Recarga en vivo (nuevo en 0.1.2)</h3>
-  <p>Con el programa abierto, cambia tu <code>.lastyle</code> o una imagen y guarda con <span class="tecla">Ctrl</span> + <span class="tecla">S</span>: <strong>la ventana se actualiza sola</strong> en menos de un segundo, sin cerrarse y sin perder lo que habías escrito. Para apagarlo: <code>App("Título", 800, 600, live=False)</code> en Python o <code>app.set_live(false);</code> en C++.</p>
+  <h3>Recarga en vivo</h3>
+  <ul>
+    <li><strong>CSS e imágenes:</strong> con el programa abierto, cambia tu <code>.lastyle</code> o una imagen y guarda con <span class="tecla">Ctrl</span> + <span class="tecla">S</span>. <strong>La ventana se actualiza sola</strong> en menos de un segundo, sin cerrarse y sin perder lo que habías escrito.</li>
+    <li><strong>Código Python (nuevo en 0.1.3):</strong> guarda tu <code>.py</code> y el programa <strong>se reinicia solo</strong>, en la misma posición. Si hay un error de escritura, la terminal lo dice (con la línea) y espera a que lo corrijas.</li>
+    <li><strong>Código C++ (nuevo en 0.1.3):</strong> usa el comando <code>python -m lastyle dev</code> (mira la sección de C++). Compila al guardar y reabre el programa.</li>
+  </ul>
+  <p>Para apagarlo: <code>App("Título", 800, 600, live=False)</code> en Python o <code>app.set_live(false);</code> en C++.</p>
   <h3>Videos e imágenes grandes (nuevo en 0.1.2)</h3>
   <p>Las imágenes, el audio y los videos se cargan directamente desde tu carpeta, así que no importa su tamaño:</p>
 <pre><code>app.add("video", attrs={"src": "mi-video.mp4", "controls": "", "autoplay": "", "muted": ""})</code></pre>
@@ -232,7 +237,8 @@ app.add("img", attrs={"src": "fotos/gato.png"})</code></pre>
   <ul>
     <li>LAStyle UI añade sola la versión <code>-webkit-</code> de las propiedades que lo necesitan (<code>backdrop-filter</code>, <code>mask</code>, <code>user-select</code>, <code>appearance</code>...).</li>
     <li><code>app.normalize()</code> añade un CSS base para que botones, campos y textos se vean igual en Windows, Mac y Linux. Ponlo antes de tus estilos.</li>
-    <li>En <strong>Mac y Linux con Python</strong>, instala Chromium para usar el mismo tipo de motor que Windows: <code>python -m pip install "dist\lastyle-0.1.2-py3-none-any.whl[chromium]"</code>.</li>
+    <li>En <strong>Mac y Linux con Python</strong>, instala Chromium para usar el mismo tipo de motor que Windows: <code>python -m pip install "dist\lastyle-0.1.3-py3-none-any.whl[chromium]"</code>.</li>
+    <li>En <strong>Mac y Linux con C++</strong> (nuevo en 0.1.3), instala <strong>Qt 6</strong> con WebEngine (en Mac: <code>brew install qt</code>; en Ubuntu: <code>sudo apt install qt6-webengine-dev</code>). CMake lo detecta solo y usa Chromium.</li>
   </ul>
   <p class="aviso">Si usas <code>style_file</code> con una ruta relativa, se busca junto a tu programa.</p>
 </section>
@@ -329,6 +335,18 @@ int main() {
     app.run();
 }</code></pre>
   <p>En C++, la clase se pone como tercer valor: <code>app.add("div", "", "tarjeta")</code>, y el texto se cambia con <code>set_text(...)</code>.</p>
+  <h3>Recarga en vivo en C++ (nuevo en 0.1.3)</h3>
+  <p>Desde la carpeta de LAStyle UI, después de compilar una vez:</p>
+<pre><code>python -m lastyle dev --compilar "cmake --build cpp\build --config Release" --ejecutar "Release\ejemplo.exe" --en cpp\build --vigilar ejemplos cpp\include</code></pre>
+  <ul>
+    <li><code>--compilar</code>: el comando que compila tu programa.</li>
+    <li><code>--ejecutar</code>: el programa que se abre (relativo a <code>--en</code>).</li>
+    <li><code>--en</code>: la carpeta donde se compila y se abre.</li>
+    <li><code>--vigilar</code>: las carpetas con tus <code>.cpp</code> y <code>.hpp</code>.</li>
+  </ul>
+  <p>Cada vez que guardas, compila. Si sale bien, cierra el programa anterior y abre el nuevo. Si hay un error, lo muestra y deja abierto el que funcionaba. Para salir: <span class="tecla">Ctrl</span> + <span class="tecla">C</span>.</p>
+  <h3>Chromium en Mac y Linux (nuevo en 0.1.3)</h3>
+  <p>Si tienes <strong>Qt 6</strong> con WebEngine instalado, CMake lo usa solo y verás <code>-- LAStyle UI: motor Chromium (Qt WebEngine)</code>. Así se ve igual que en Windows. Para no usarlo: <code>cmake -S cpp -B cpp\build -DLASTYLE_CHROMIUM=OFF</code>.</p>
   <h3>Novedades de la 0.1.1 en C++</h3>
   <table>
     <tr><th>Código</th><th>Qué hace</th></tr>
@@ -352,7 +370,7 @@ int main() {
     <tr><td>Instalaste Python pero sigue sin encontrarlo</td><td>Cierra la terminal y VS Code por completo y vuelve a abrirlos.</td></tr>
     <tr><td><code>No module named 'lastyle'</code></td><td>Instala el paquete (<a href="#lastyle-instalar">paso 4</a>).</td></tr>
     <tr><td><code>Falta el motor de ventanas</code> o <code>No module named 'webview'</code></td><td>Escribe <code>python -m pip install pywebview</code>.</td></tr>
-    <tr><td>Error largo que menciona <code>pythonnet</code> o <code>clr</code></td><td>Tu versión de Python puede ser demasiado nueva. Instala Python 3.13 y usa esa versión: <code>py install 3.13</code>, después <code>py -V:3.13 -m pip install dist\lastyle-0.1.2-py3-none-any.whl</code> y <code>py -V:3.13 mi_app.py</code>.</td></tr>
+    <tr><td>Error largo que menciona <code>pythonnet</code> o <code>clr</code></td><td>Tu versión de Python puede ser demasiado nueva. Instala Python 3.13 y usa esa versión: <code>py install 3.13</code>, después <code>py -V:3.13 -m pip install dist\lastyle-0.1.3-py3-none-any.whl</code> y <code>py -V:3.13 mi_app.py</code>.</td></tr>
     <tr><td><code>No se encuentra ningún proceso con el nombre...</code></td><td>Escribiste el texto del principio de la línea (<code>PS C:\...&gt;</code>). Escribe solo el comando.</td></tr>
     <tr><td>Aparece <code>&gt;&gt;</code> y no pasa nada</td><td>Pulsa <span class="tecla">Ctrl</span> + <span class="tecla">C</span> y escribe los comandos de uno en uno.</td></tr>
     <tr><td>Los archivos <code>.py</code> se abren con Blender u otro programa</td><td>Clic derecho en el archivo &gt; <strong>Abrir con</strong> &gt; <strong>Elegir otra aplicación</strong> &gt; Visual Studio Code &gt; marca <strong>"Usar siempre"</strong>. Para ejecutarlos, usa la terminal.</td></tr>
@@ -362,10 +380,10 @@ int main() {
 </section>
 
 <section id="limites">
-  <h2>12. Límites de esta versión (0.1.2)</h2>
+  <h2>12. Límites de esta versión (0.1.3)</h2>
   <ul>
-    <li>La recarga en vivo aplica los cambios de tus <code>.lastyle</code> e imágenes. Si cambias el código de Python o C++, cierra y vuelve a abrir el programa.</li>
-    <li>En <strong>C++ en Mac y Linux</strong>, el motor lo pone el sistema (WebKit). LAStyle UI añade los prefijos <code>-webkit-</code>, pero alguna propiedad muy nueva podría verse distinta. En Windows y en Python con Chromium se ve igual.</li>
+    <li>Al reiniciarse por un cambio en el código, el programa vuelve a empezar: lo escrito en los campos y tus variables se reinician (la ventana conserva su posición y tamaño en Python).</li>
+    <li>En <strong>C++ en Mac y Linux sin Qt 6</strong> se usa el motor del sistema (WebKit). Instala Qt 6 para usar Chromium.</li>
   </ul>
 </section>
 

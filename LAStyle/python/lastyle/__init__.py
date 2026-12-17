@@ -10,7 +10,7 @@ import threading
 import time
 from pathlib import Path
 
-__version__ = "0.1.2"
+__version__ = "0.1.3"
 __all__ = ["App", "Element"]
 
 _VOID = {"input", "img", "br", "hr", "source", "meta", "link", "wbr"}
@@ -239,7 +239,8 @@ class _Api:
 
 class App:
     def __init__(self, title="LAStyle UI", width=800, height=600, live=True, engine="auto"):
-        """live: aplica solo los cambios de tus .lastyle e imagenes mientras la ventana esta abierta.
+        """live: aplica solos los cambios de tus .lastyle e imagenes, y reinicia el programa
+        cuando guardas tu .py (Python).
         engine: "auto" usa Chromium en Mac y Linux si esta instalado (igual que Windows); "system" no."""
         self.title, self.width, self.height = title, width, height
         self.live, self.engine = live, engine
@@ -320,10 +321,24 @@ class App:
                 fechas[ruta] = None
         return fechas
 
+    def _guardar_posicion(self):
+        archivo = os.environ.get("LASTYLE_POS")
+        if not archivo or not self._window:
+            return
+        try:
+            w = self._window
+            datos = json.dumps({"x": w.x, "y": w.y, "width": w.width, "height": w.height})
+            if datos != getattr(self, "_ultima_pos", None):
+                Path(archivo).write_text(datos, encoding="utf-8")
+                self._ultima_pos = datos
+        except Exception:  # noqa: BLE001
+            pass
+
     def _vigilar_cambios(self):
         antes = self._fechas()
         while self._abierta:
             time.sleep(0.4)
+            self._guardar_posicion()
             ahora = self._fechas()
             if ahora == antes:
                 continue
@@ -341,6 +356,89 @@ class App:
             except Exception as e:  # noqa: BLE001
                 print(f"LAStyle UI: no se pudo actualizar: {e}", flush=True)
 
+    # --- Recarga del codigo: reinicia el programa al guardar tu .py ---
+    def _archivo_principal(self):
+        principal = sys.modules.get("__main__")
+        archivo = getattr(principal, "__file__", None)
+        if not archivo or not archivo.lower().endswith(".py") or os.environ.get("LASTYLE_HIJO") == "1":
+            return None
+        return Path(archivo).resolve()
+
+    def _codigo_vigilado(self, principal):
+        carpeta = principal.parent
+        archivos = set(carpeta.glob("*.py"))
+        for modulo in list(sys.modules.values()):
+            f = getattr(modulo, "__file__", None)
+            if f and f.endswith(".py"):
+                ruta = Path(f).resolve()
+                if carpeta in ruta.parents and "site-packages" not in ruta.parts:
+                    archivos.add(ruta)
+        fechas = {}
+        for ruta in archivos:
+            try:
+                fechas[ruta] = ruta.stat().st_mtime_ns
+            except OSError:
+                pass
+        return fechas
+
+    @staticmethod
+    def _error_de_escritura(rutas):
+        for ruta in rutas:
+            try:
+                compile(ruta.read_text(encoding="utf-8-sig"), str(ruta), "exec")
+            except SyntaxError as e:
+                return f"{ruta.name}, linea {e.lineno}: {e.msg}"
+            except OSError:
+                pass
+        return None
+
+    def _supervisar(self, principal):
+        import subprocess
+        carpeta = Path.home() / ".lastyle" / "ventanas"
+        carpeta.mkdir(parents=True, exist_ok=True)
+        pos = carpeta / f"pos-{os.getpid()}.json"
+        env = dict(os.environ, LASTYLE_HIJO="1", LASTYLE_POS=str(pos))
+        print("LAStyle UI: recarga en vivo activada. Guarda tu .py y el programa se reinicia solo.", flush=True)
+        hijo = None
+        try:
+            while True:
+                hijo = subprocess.Popen([sys.executable] + sys.argv, env=env)
+                antes = self._codigo_vigilado(principal)
+                caido = False
+                while True:
+                    time.sleep(0.4)
+                    ahora = self._codigo_vigilado(principal)
+                    if ahora != antes:
+                        cambiados = [r for r in ahora if ahora[r] != antes.get(r)]
+                        antes = ahora
+                        error = self._error_de_escritura(cambiados)
+                        if error:
+                            print(f"LAStyle UI: hay un error, no se reinicia todavia -> {error}", flush=True)
+                            continue
+                        print("LAStyle UI: reiniciando (" + ", ".join(r.name for r in cambiados) + ")", flush=True)
+                        if hijo.poll() is None:
+                            hijo.terminate()
+                            try:
+                                hijo.wait(5)
+                            except subprocess.TimeoutExpired:
+                                hijo.kill()
+                        break
+                    if not caido and hijo.poll() is not None:
+                        if hijo.returncode == 0:
+                            return 0  # cerraste la ventana
+                        print("LAStyle UI: el programa se cerro con un error. Corrigelo y guarda para "
+                              "volver a abrirlo (Ctrl+C para salir).", flush=True)
+                        caido = True
+        except KeyboardInterrupt:
+            if hijo is not None and hijo.poll() is None:
+                hijo.terminate()
+            return 0
+        finally:
+            try:
+                pos.unlink()
+            except OSError:
+                pass
+
     # --- Ventana ---
     def _motor(self):
         if self.engine != "auto" or sys.platform == "win32":
@@ -357,6 +455,14 @@ class App:
             import webview
         except ImportError:
             raise SystemExit("Falta el motor de ventanas. Instala con: python -m pip install pywebview")
+        principal = self._archivo_principal() if self.live else None
+        if principal is not None:
+            sys.exit(self._supervisar(principal))
+        lugar = {}
+        try:
+            lugar = json.loads(Path(os.environ["LASTYLE_POS"]).read_text(encoding="utf-8"))
+        except (KeyError, OSError, ValueError):
+            pass
         carpeta = Path.home() / ".lastyle" / "ventanas"
         carpeta.mkdir(parents=True, exist_ok=True)
         for vieja in carpeta.glob("ventana-*.html"):  # restos de ventanas cerradas a la fuerza
@@ -369,7 +475,8 @@ class App:
         pagina.write_text(self.html(), encoding="utf-8")
         self._window = webview.create_window(
             self.title, url=pagina.as_uri(), js_api=_Api(self),
-            width=self.width, height=self.height)
+            width=lugar.get("width", self.width), height=lugar.get("height", self.height),
+            x=lugar.get("x"), y=lugar.get("y"))
         self._abierta = True
         try:
             if self.live:
