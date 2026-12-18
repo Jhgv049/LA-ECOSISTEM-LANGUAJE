@@ -1,4 +1,4 @@
-// LAStyle UI 0.1.3: CSS real para interfaces escritas en C++17.
+// LAStyle UI 0.1.4: CSS real para interfaces escritas en C++17.
 // Motor: WebView2 en Windows (webview/webview). En Mac y Linux, Chromium (Qt WebEngine) si compilas
 // con LASTYLE_QT (CMake lo activa solo si Qt 6 esta instalado); si no, WebKit (webview/webview).
 // Licencia MIT, Copyright (c) 2026 Jhgv049.
@@ -34,149 +34,12 @@
 #endif
 #endif
 
+#include "lastyle_css.hpp"
+
 namespace lastyle {
 
-inline std::string escape(const std::string& s) {
-    std::string out;
-    for (char c : s) {
-        if (c == '&') out += "&amp;";
-        else if (c == '<') out += "&lt;";
-        else if (c == '>') out += "&gt;";
-        else if (c == '"') out += "&quot;";
-        else out += c;
-    }
-    return out;
-}
-
-inline std::string js_string(const std::string& s) {
-    static const char* hex = "0123456789abcdef";
-    std::string out = "\"";
-    for (unsigned char c : s) {
-        if (c == '"' || c == '\\') { out += '\\'; out += static_cast<char>(c); }
-        else if (c < 32) { out += "\\u00"; out += hex[c >> 4]; out += hex[c & 15]; }
-        else if (c == '<') out += "\\u003c";
-        else out += static_cast<char>(c);
-    }
-    return out + "\"";
-}
-
 namespace detail {
-
-inline std::string read_file(const std::filesystem::path& p) {
-    std::ifstream file(p, std::ios::binary);
-    if (!file) throw std::runtime_error("No se pudo abrir " + p.u8string());
-    std::ostringstream data;
-    data << file.rdbuf();
-    return data.str();
-}
-
-inline std::string base64(const std::string& in) {
-    static const char* t = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-    std::string out;
-    size_t i = 0;
-    for (; i + 2 < in.size(); i += 3) {
-        unsigned n = (unsigned char)in[i] << 16 | (unsigned char)in[i + 1] << 8 | (unsigned char)in[i + 2];
-        out += t[n >> 18]; out += t[(n >> 12) & 63]; out += t[(n >> 6) & 63]; out += t[n & 63];
-    }
-    if (i + 1 == in.size()) {
-        unsigned n = (unsigned char)in[i] << 16;
-        out += t[n >> 18]; out += t[(n >> 12) & 63]; out += "==";
-    } else if (i + 2 == in.size()) {
-        unsigned n = (unsigned char)in[i] << 16 | (unsigned char)in[i + 1] << 8;
-        out += t[n >> 18]; out += t[(n >> 12) & 63]; out += t[(n >> 6) & 63]; out += '=';
-    }
-    return out;
-}
-
-inline std::string mime(std::string ext) {
-    for (auto& c : ext) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
-    static const std::map<std::string, std::string> tipos = {
-        {".png", "image/png"}, {".jpg", "image/jpeg"}, {".jpeg", "image/jpeg"}, {".gif", "image/gif"},
-        {".svg", "image/svg+xml"}, {".webp", "image/webp"}, {".bmp", "image/bmp"}, {".ico", "image/x-icon"},
-        {".woff", "font/woff"}, {".woff2", "font/woff2"}, {".ttf", "font/ttf"}, {".otf", "font/otf"},
-        {".mp3", "audio/mpeg"}, {".wav", "audio/wav"}, {".ogg", "audio/ogg"}, {".mp4", "video/mp4"},
-        {".css", "text/css"}, {".lastyle", "text/css"}};
-    auto it = tipos.find(ext);
-    return it == tipos.end() ? "application/octet-stream" : it->second;
-}
-
-// Si valor es una ruta de tu computadora que existe, devuelve la ruta completa; si no, vacio.
-inline std::filesystem::path local_path(const std::string& value, const std::filesystem::path& base) {
-    std::string v = value;
-    while (!v.empty() && std::isspace(static_cast<unsigned char>(v.front()))) v.erase(0, 1);
-    while (!v.empty() && std::isspace(static_cast<unsigned char>(v.back()))) v.pop_back();
-    if (v.empty() || v[0] == '#' || v.rfind("data:", 0) == 0 || v.rfind("//", 0) == 0) return {};
-    static const std::regex scheme("^[a-zA-Z][a-zA-Z0-9+.-]*:(?![\\\\/])");
-    if (std::regex_search(v, scheme)) return {};  // https:, mailto:...
-    std::filesystem::path p = std::filesystem::u8path(v.substr(0, v.find_first_of("?#")));
-    if (p.is_relative()) p = base / p;
-    std::error_code ec;
-    if (!std::filesystem::is_regular_file(p, ec)) return {};
-    return std::filesystem::weakly_canonical(p, ec);
-}
-
-inline std::string file_url(const std::filesystem::path& p) {
-    std::string path = p.generic_u8string();
-    static const char* hex = "0123456789ABCDEF";
-    std::string out;
-    for (unsigned char c : path) {
-        if (std::isalnum(c) || c == '/' || c == '-' || c == '_' || c == '.' || c == '~' || c == ':') out += static_cast<char>(c);
-        else { out += '%'; out += hex[c >> 4]; out += hex[c & 15]; }
-    }
-    return (out.rfind("/", 0) == 0 ? "file://" : "file:///") + out;
-}
-
-inline long long mtime(const std::filesystem::path& p) {
-    std::error_code ec;
-    auto t = std::filesystem::last_write_time(p, ec);
-    return ec ? -1 : static_cast<long long>(t.time_since_epoch().count());
-}
-
-inline bool is_font(std::string ext) {
-    for (auto& c : ext) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
-    return ext == ".woff" || ext == ".woff2" || ext == ".ttf" || ext == ".otf" || ext == ".eot";
-}
-
-// Imagenes, audio y video: enlace directo al archivo (sin limite de tamano).
-// Fuentes: dentro de la pagina (el motor no deja cargarlas de otra carpeta).
-inline std::string link(const std::string& value, const std::filesystem::path& base,
-                        std::set<std::filesystem::path>* watch = nullptr) {
-    std::filesystem::path p = local_path(value, base);
-    if (p.empty()) return value;
-    if (watch) watch->insert(p);
-    if (is_font(p.extension().u8string()))
-        return "data:" + mime(p.extension().u8string()) + ";base64," + base64(read_file(p));
-    return file_url(p) + "?v=" + std::to_string(mtime(p));
-}
-
-// Agrega la version -webkit- de las propiedades que algunos motores aun necesitan.
-inline std::string prefixes(const std::string& css) {
-    static const std::regex re(
-        R"((^|[;{\s])(backdrop-filter|mask-image|mask-size|mask-position|mask-repeat|mask|user-select|appearance|background-clip|text-size-adjust|box-decoration-break|text-stroke|text-fill-color|line-clamp)(\s*:\s*)([^;}]+))");
-    return std::regex_replace(css, re, "$1-webkit-$2$3$4; $2$3$4");
-}
-
-inline std::string process_css(const std::string& css, const std::filesystem::path& base,
-                               std::set<std::filesystem::path>* watch = nullptr) {
-    static const std::regex url(R"(url\(\s*(['"]?)([^'")]+)\1\s*\))", std::regex::icase);
-    std::string out;
-    size_t last = 0;
-    for (auto it = std::sregex_iterator(css.begin(), css.end(), url); it != std::sregex_iterator(); ++it) {
-        out += css.substr(last, it->position() - last);
-        out += "url(\"" + link((*it)[2].str(), base, watch) + "\")";
-        last = it->position() + it->length();
-    }
-    return prefixes(out + css.substr(last));
-}
-
-// CSS opcional (app.normalize()) para que los controles se vean igual en todos los sistemas
-inline const char* normalize_css() {
-    return "*,*::before,*::after{box-sizing:border-box}"
-           "html{-webkit-text-size-adjust:100%;text-size-adjust:100%}"
-           "body{margin:0;-webkit-font-smoothing:antialiased}"
-           "button,input,select,textarea{font:inherit;color:inherit;margin:0}"
-           "img,video,canvas,svg{display:block;max-width:100%}";
-}
+using namespace ::lastyle::css;
 
 // Lee el mensaje de un evento: [uid, "evento", {"uid": "valor" | true | false, ...}]
 class EventParser {

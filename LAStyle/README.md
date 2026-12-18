@@ -1,4 +1,4 @@
-# LAStyle UI 0.1.3
+# LAStyle UI 0.1.4
 
 CSS de verdad para interfaces en C++ y Python. Un `.lastyle` es CSS normal; el motor web
 del sistema (WebView2 en Windows) lo dibuja. Comandos desde C:\Claude\LAStyle.
@@ -7,7 +7,7 @@ Para principiantes: abre MANUAL.html con doble clic (se ve en el navegador).
 
 ## Python
 Instalar LAStyle UI (instala pywebview solo):
-    pip install dist\lastyle-0.1.3-py3-none-any.whl
+    pip install dist\lastyle-0.1.4-py3-none-any.whl
 O sin instalar:
     pip install pywebview
     python ejemplos\ejemplo.py
@@ -36,6 +36,7 @@ LAStyle UI usa la licencia MIT (archivo LICENSE). Las piezas de terceros y sus
 licencias estan en LICENCIAS-TERCEROS.txt.
 
 ## Novedades
+- 0.1.4: la parte de CSS se comparte con LAHtml y LAMez UI: al actualizar LAStyle UI, ellos tambien.
 - 0.1.3: recarga en vivo tambien del codigo (Python se reinicia solo al guardar; en C++ con
   `python -m lastyle dev`) y Chromium en C++ en Mac y Linux si Qt 6 esta instalado.
 - 0.1.2: imagenes y videos de cualquier tamano, recarga en vivo al guardar tu `.lastyle`,

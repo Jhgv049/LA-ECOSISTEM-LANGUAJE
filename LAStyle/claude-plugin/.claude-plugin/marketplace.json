@@ -1,0 +1,13 @@
+{
+  "name": "lastyle-local",
+  "owner": {
+    "name": "Jhgv049"
+  },
+  "plugins": [
+    {
+      "name": "lastyle",
+      "source": "./lastyle",
+      "description": "LAStyle UI: escribir interfaces con CSS en C++ y Python"
+    }
+  ]
+}

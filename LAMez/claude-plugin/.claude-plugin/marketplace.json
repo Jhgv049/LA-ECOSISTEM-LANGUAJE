@@ -1,0 +1,5 @@
+{
+  "name": "lamez-local",
+  "owner": { "name": "Jhgv049" },
+  "plugins": [{ "name": "lamez", "source": "./lamez", "description": "LAMez UI: HTML + CSS + Python + C++ en el mismo archivo" }]
+}

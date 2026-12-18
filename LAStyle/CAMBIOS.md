@@ -1,5 +1,17 @@
 # Cambios de LAStyle UI
 
+## 0.1.4
+- **Parte de CSS compartida.** Todo lo que trata el CSS (`.lastyle`, imagenes y archivos de tu
+  carpeta, recarga en vivo, prefijos `-webkit-`, `normalize()`, `<link href="x.lastyle">`) esta
+  ahora en `lastyle/css.py` (Python) y `cpp/include/lastyle_css.hpp` (C++). LAHtml y LAMez UI la
+  usan, asi que **cada actualizacion de LAStyle UI les llega sola**.
+- Para LAStyle UI no cambia nada: tus programas funcionan igual.
+
+Para actualizar:
+
+    python -m pip install lastyle-0.1.4-py3-none-any.whl
+
+
 ## 0.1.3
 - **Recarga en vivo del codigo en Python.** Guarda tu `.py` (o cualquier `.py` de tu carpeta) y el
   programa se reinicia solo, en la misma posicion. Si el codigo tiene un error de escritura, lo
@@ -13,10 +25,6 @@
 - **Chromium en C++ en Mac y Linux.** Si Qt 6 esta instalado, CMake usa Qt WebEngine (Chromium),
   el mismo tipo de motor que Windows y que Python: se ve igual en todos los sistemas.
   Sin Qt, sigue usando el motor del sistema. Se puede apagar con `-DLASTYLE_CHROMIUM=OFF`.
-
-Para actualizar:
-
-    python -m pip install lastyle-0.1.3-py3-none-any.whl
 
 
 ## 0.1.2

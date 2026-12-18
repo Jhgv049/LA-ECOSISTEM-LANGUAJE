@@ -1,26 +1,19 @@
 """LAStyle UI: CSS real para interfaces escritas en Python (usa el motor web del sistema)."""
-import base64
 import html as _html
 import json
-import mimetypes
 import os
 import re
 import sys
-import threading
 import time
 from pathlib import Path
 
-__version__ = "0.1.3"
+__version__ = "0.1.4"
 __all__ = ["App", "Element"]
 
 _VOID = {"input", "img", "br", "hr", "source", "meta", "link", "wbr"}
 _NAME = re.compile(r"^[A-Za-z_][A-Za-z0-9_:-]*$")
 _EVENT = re.compile(r"^[a-z]+$")
-_URL_CSS = re.compile(r"""url\(\s*(['"]?)([^'")]+)\1\s*\)""", re.I)
 _RUTA_ATTRS = {"src", "href", "poster"}
-_TIPOS = {".svg": "image/svg+xml", ".webp": "image/webp", ".woff": "font/woff", ".woff2": "font/woff2",
-          ".ttf": "font/ttf", ".otf": "font/otf", ".ico": "image/x-icon", ".mp3": "audio/mpeg",
-          ".mp4": "video/mp4", ".ogg": "audio/ogg", ".wav": "audio/wav"}
 
 # Recoge lo que el usuario escribio en cada input, textarea y select
 _SCRIPT = """
@@ -44,60 +37,15 @@ def _carpeta_base():
     return Path(archivo).resolve().parent if archivo else Path.cwd()
 
 
-_FUENTES = {".woff", ".woff2", ".ttf", ".otf", ".eot"}
-_PREFIJOS = ("backdrop-filter", "mask-image", "mask-size", "mask-position", "mask-repeat", "mask",
-             "user-select", "appearance", "background-clip", "text-size-adjust",
-             "box-decoration-break", "text-stroke", "text-fill-color", "line-clamp")
-_PREFIJO_RE = re.compile(r"(^|[;{\s])(" + "|".join(re.escape(p) for p in _PREFIJOS) + r")(\s*:\s*)([^;}]+)", re.M)
+# La parte de CSS esta en lastyle/css.py, compartida con LAHtml y LAMez UI
+from . import css as _css  # noqa: E402
 
-# CSS opcional (app.normalize()) para que los controles se vean igual en todos los sistemas
-_NORMALIZAR = """
-*, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
-body { margin: 0; -webkit-font-smoothing: antialiased; }
-button, input, select, textarea { font: inherit; color: inherit; margin: 0; }
-img, video, canvas, svg { display: block; max-width: 100%; }
-"""
-
-
-def _ruta_local(valor, base):
-    """Devuelve la ruta del archivo si valor es una ruta de tu computadora; si no, None."""
-    v = valor.strip()
-    if not v or v.startswith(("#", "data:", "//")) or re.match(r"^[a-zA-Z][a-zA-Z0-9+.-]*:(?![\\/])", v):
-        return None  # ya es una URL (https:, data:, mailto:...) o un ancla
-    ruta = Path(v.split("?")[0].split("#")[0])
-    if not ruta.is_absolute():
-        ruta = Path(base) / ruta
-    return ruta.resolve() if ruta.is_file() else None
-
-
-def _data_uri(ruta):
-    tipo = _TIPOS.get(ruta.suffix.lower()) or mimetypes.guess_type(ruta.name)[0] or "application/octet-stream"
-    return f"data:{tipo};base64," + base64.b64encode(ruta.read_bytes()).decode("ascii")
-
-
-def _enlace(valor, base, vigilar=None):
-    """Imagenes, audio y video: enlace directo al archivo (sin limite de tamano).
-    Fuentes: dentro de la pagina (el motor no deja cargarlas de otra carpeta)."""
-    ruta = _ruta_local(valor, base)
-    if ruta is None:
-        return valor
-    if vigilar is not None:
-        vigilar.add(ruta)
-    if ruta.suffix.lower() in _FUENTES:
-        return _data_uri(ruta)
-    return ruta.as_uri() + f"?v={ruta.stat().st_mtime_ns}"
-
-
-def _prefijos(css):
-    """Agrega la version -webkit- de las propiedades que algunos motores aun necesitan."""
-    return _PREFIJO_RE.sub(lambda m: f"{m.group(1)}-webkit-{m.group(2)}{m.group(3)}{m.group(4)}; "
-                                     f"{m.group(2)}{m.group(3)}{m.group(4)}", css)
-
-
-def _procesar_css(css, base, vigilar=None):
-    css = _URL_CSS.sub(lambda m: f'url("{_enlace(m.group(2), base, vigilar)}")', css)
-    return _prefijos(css)
+_NORMALIZAR = _css.NORMALIZAR
+_ruta_local = _css.ruta_local
+_data_uri = _css.data_uri
+_enlace = _css.enlace
+_prefijos = _css.prefijos
+_procesar_css = _css.procesar_css
 
 
 class _Html:

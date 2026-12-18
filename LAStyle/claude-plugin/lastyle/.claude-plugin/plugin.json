@@ -1,0 +1,8 @@
+{
+  "name": "lastyle",
+  "version": "0.1.0",
+  "description": "LAStyle UI: escribir interfaces con CSS en C++ y Python",
+  "author": {
+    "name": "Jhgv049"
+  }
+}

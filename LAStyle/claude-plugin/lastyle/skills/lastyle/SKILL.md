@@ -2,7 +2,7 @@
 name: lastyle
 description: LAStyle UI. Usar al crear o editar archivos .lastyle o interfaces con la libreria LAStyle UI en C++ o Python.
 ---
-# LAStyle UI (0.1.3)
+# LAStyle UI (0.1.4)
 Un archivo `.lastyle` es CSS estandar sin cambios. No inventes propiedades ni sintaxis.
 La interfaz se arma con codigo y se pinta con el motor web del sistema.
 
@@ -31,3 +31,7 @@ La interfaz se arma con codigo y se pinta con el motor web del sistema.
 - `url()` en CSS y `src`/`href`/`poster` con rutas de la carpeta se cargan solas, sin limite de tamano (fuentes van dentro de la pagina).
 - Rutas de un `.lastyle`: junto a ese archivo. Las demas: junto al programa (Python) o carpeta actual/`set_base` (C++).
 - El soporte de CSS depende del motor: WebView2 (Windows), WebKit (macOS y Linux).
+
+## Parte compartida (0.1.4)
+- `lastyle.css` (Python) y `lastyle_css.hpp` (C++) contienen el manejo de CSS; LAHtml y LAMez UI los usan.
+  Cambios en el CSS se hacen ahi para que lleguen a los tres.

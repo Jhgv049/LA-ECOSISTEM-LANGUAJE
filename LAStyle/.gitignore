@@ -1,0 +1,8 @@
+# Compilacion de C++ (contiene codigo descargado de terceros)
+cpp/build/
+build/
+
+# Archivos temporales de Python
+__pycache__/
+*.pyc
+*.egg-info/
