@@ -4,12 +4,12 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "lamez"
-version = "0.1.0"
+version = "0.1.3"
 description = "LAMez UI: HTML + CSS + Python + C++ en el mismo archivo (.html, .py o .cpp)"
 license = { text = "MIT" }
 authors = [{ name = "Jhgv049" }]
 requires-python = ">=3.8"
-dependencies = ["pywebview", "ziglang"]
+dependencies = ["pywebview", "ziglang==0.17.1", "lastyle>=0.1.4"]
 
 [project.scripts]
 lamez = "lamez.__main__:main"
@@ -18,4 +18,4 @@ lamez = "lamez.__main__:main"
 packages = ["lamez"]
 
 [tool.setuptools.package-data]
-lamez = ["recursos/*"]
+lamez = ["recursos/*", "recursos/wasm/*", "recursos/pyodide/*"]

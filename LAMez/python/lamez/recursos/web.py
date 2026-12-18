@@ -67,6 +67,10 @@ class App:
     def add_class(self, selector, name): js.lamez.addClass(selector, name)
     def remove_class(self, selector, name): js.lamez.removeClass(selector, name)
 
+    def reload(self):
+        """Vuelve a leer tus archivos (CSS, HTML, codigo) y recarga la ventana."""
+        js.lamez.reload()
+
     # --- C++ y juegos ---
     def cpp_call(self, name, *args):
         return getattr(cpp, name)(*args)

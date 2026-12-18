@@ -33,6 +33,7 @@ Pon `// language=HTML|CSS|Python` antes de cada uno.
 - Juegos: `app.every_frame(f)` con f(dt), `app.key_down("ArrowLeft")`,
   `app.clear("#canvas", color)`, `app.rect(c,x,y,w,h,color)`, `app.circle(c,x,y,r,color)`,
   `app.line(c,x1,y1,x2,y2,color,ancho)`, `app.text(c,x,y,texto,color,tam)`
+- `app.reload()` o un boton con `data-lamez="reload"` vuelve a leer los archivos (solo CSS: al instante).
 - `print()` sale en la terminal (ventana) o en la consola del navegador.
 
 ## C++ (espacio `lamez`)
@@ -42,9 +43,11 @@ Pon `// language=HTML|CSS|Python` antes de cada uno.
   `set_html`, `set_value`, `set_attr`, `add_class`, `remove_class`, `every_frame([](double dt){})`,
   `key_down`, `clear`, `rect`, `circle`, `line`, `text`, `log`.
 - `lamez::python("codigo")` ejecuta Python (por ejemplo, llamar una funcion de Python).
-- Sin excepciones (`-fno-exceptions`) ni librerias del sistema; `printf` va a la consola.
+- C++20 con excepciones (try/throw/catch, tambien en la libreria estandar). Sin librerias del sistema (windows.h); `printf` va a la consola.
 
 ## Errores comunes
 - "No hay una funcion C++ llamada X": falta `LAMEZ_EXPORT`.
-- Python necesita internet la primera vez (descarga Pyodide), o `--pyodide carpeta`.
-- La primera compilacion de C++ tarda (prepara libc++); luego es rapida.
+- Python (Pyodide) viene incluido: sin internet en ventana. `web --sin-internet` crea carpeta con Python; `servir` la prueba. Paquetes extra (numpy) se descargan al usarlos.
+- Compilar C++ tarda segundos (librerias ya preparadas, necesita ziglang==0.17.1).
+- Recarga en vivo: .lastyle/imagenes al instante; cambios en el codigo recargan la ventana.
+- Necesita LAStyle UI >= 0.1.4 instalado antes (usa lastyle.css).

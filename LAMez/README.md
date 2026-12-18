@@ -1,4 +1,4 @@
-# LAMez UI 0.1
+# LAMez UI 0.1.3
 
 HTML + CSS + Python + C++ **en el mismo archivo**, que puede ser `.html`, `.py` o `.cpp`.
 Usa uno, dos, tres o los cuatro a la vez. Funciona en una ventana de escritorio y en el navegador
@@ -7,11 +7,17 @@ Usa uno, dos, tres o los cuatro a la vez. Funciona en una ventana de escritorio 
 Para principiantes: abre MANUAL.html con doble clic.
 
 ## Instalar
-    python -m pip install dist\lamez-0.1.0-py3-none-any.whl
+Primero LAStyle UI (LAMez usa su parte de CSS), despues LAMez UI:
+
+    python -m pip install ..\LAStyle\dist\lastyle-0.1.4-py3-none-any.whl
+    python -m pip install dist\lamez-0.1.3-py3-none-any.whl
+
+Python y las librerias de C++ ya vienen dentro: no hace falta internet para usarlo.
 
 ## Usar
     python -m lamez run ejemplos\juego.html      abre una ventana
     python -m lamez web ejemplos\juego.html      crea juego-web.html para el navegador
+    python -m lamez web ejemplos\juego.html --sin-internet   carpeta con Python incluido
     python -m lamez nuevo mi_app.html            crea un ejemplo (.html, .py o .cpp)
 
 Un `.py` que use `from lamez import App` tambien se abre con `python mi_app.py`.
@@ -37,6 +43,10 @@ Un `.py` que use `from lamez import App` tambien se abre con `python mi_app.py`.
 ```
 Mas ejemplos (el mismo programa en .html, .py y .cpp, y un juego) en la carpeta `ejemplos`.
 
+## Boton Actualizar
+Pon `<button data-lamez="reload">Actualizar</button>` en tu HTML: vuelve a leer tus archivos
+sin cerrar la ventana (si solo cambiaste CSS, se aplica al instante).
+
 ## Plugins
 - VS Code: Extensiones > "..." > Install from VSIX > vscode\lamez-0.1.0.vsix
   (colorea HTML, CSS, Python y C++ dentro de cada archivo; clic derecho > LAMez: Ejecutar, o Ctrl+Alt+L)
@@ -50,7 +60,7 @@ Mas ejemplos (el mismo programa en .html, .py y .cpp, y un juego) en la carpeta 
 Creado por Jhgv049. Licencia MIT (archivo LICENSE). Piezas de terceros en LICENCIAS-TERCEROS.txt.
 
 ## Limites
-- Python necesita internet la primera vez que se abre cada pagina (descarga Pyodide),
-  salvo que uses --pyodide con una copia local.
-- La primera compilacion de C++ tarda alrededor de un minuto; despues es rapida.
-- C++ sin excepciones ni librerias de Windows. Python sin librerias que dependan del sistema (como tkinter).
+- Todo funciona dentro de un motor web: el C++ no puede usar librerias de Windows (windows.h) y
+  Python no puede usar librerias que abren ventanas propias (como tkinter). Usa HTML y CSS para
+  la interfaz.
+- Los paquetes extra de Python (numpy, pandas...) se descargan de internet la primera vez que los usas.

@@ -1,0 +1,3 @@
+Pyodide 314.0.8 (https://pyodide.org) - licencia MPL-2.0 (archivo LICENSE).
+Codigo fuente: https://github.com/pyodide/pyodide
+Estos archivos se incluyen sin cambios.

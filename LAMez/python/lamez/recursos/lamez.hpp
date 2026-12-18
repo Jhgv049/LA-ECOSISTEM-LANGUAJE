@@ -40,6 +40,7 @@ LAMEZ_IMPORT(circle) void lamez_js_circle(const char*, int, double, double, doub
 LAMEZ_IMPORT(line) void lamez_js_line(const char*, int, double, double, double, double, const char*, int, double);
 LAMEZ_IMPORT(text) void lamez_js_text(const char*, int, double, double, const char*, int, const char*, int, double);
 LAMEZ_IMPORT(python) void lamez_js_python(const char*, int);
+LAMEZ_IMPORT(reload) void lamez_js_reload();
 #undef LAMEZ_IMPORT
 }  // namespace js
 
@@ -130,6 +131,9 @@ void text(const std::string& canvas, double x, double y, const T& t, const std::
     std::string s = to_text(t);
     js::lamez_js_text(canvas.data(), len(canvas), x, y, s.data(), len(s), color.data(), len(color), size);
 }
+
+// --- Volver a leer tus archivos y recargar la ventana ---
+inline void reload() { js::lamez_js_reload(); }
 
 // --- Python desde C++ ---
 inline void python(const std::string& code) { js::lamez_js_python(code.data(), len(code)); }

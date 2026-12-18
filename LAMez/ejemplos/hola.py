@@ -1,131 +1,127 @@
-import re
-import webview
+from lamez import App
 
-# ==========================================
-# ARCHIVO .PY HÍBRIDO LAMez (C++ + Python + HTML)
-# ==========================================
-CONTENIDO_LAMEZ = """
-<cpp>
-// Bloque de referencia en C++ (para cuando se ejecute con motor C++ / webview)
-class ContadorCpp {
-public:
-    int clics = 0;
-    int sumar_clic() {
-        clics += 1;
-        return clics;
-    }
-};
-</cpp>
+app = App("Contador arcoíris", 460, 520)
 
-<python>
-class ApiLAMez:
-    def __init__(self):
-        self.clics = 0
+# El estilo está en contador.lastyle: cámbialo ahí (colores, border-radius, velocidad del giro...)
+# y pulsa "⟳ Actualizar" en la ventana para verlo sin cerrarla.
+app.style_file("contador.lastyle")
 
-    def sumar_clic(self):
-        self.clics += 1
-        return self.clics
-</python>
+# language=HTML
+app.html("""
+<button class="actualizar" data-lamez="reload" title="Vuelve a leer contador.lastyle y hola.py">⟳ Actualizar</button>
 
-<!DOCTYPE html>
-<html lang="es">
-<head>
-  <meta charset="UTF-8" />
-<title>LAMez - Contador en .py</title>
-  <style>
-    body {
-      font-family: "Segoe UI", system-ui, sans-serif;
-      background: linear-gradient(135deg, #14142b, #28234a);
-      color: #ffffff;
-      display: grid;
-      place-items: center;
-      min-height: 100vh;
-      margin: 0;
-      user-select: none;
-    }
-    .tarjeta {
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      border-radius: 16px;
-      padding: 36px 48px;
-      text-align: center;
-      box-shadow: 0 14px 35px rgba(0, 0, 0, 0.45);
-    }
-    h1 {
-      margin-top: 0;
-      font-size: 1.5rem;
-      color: #a29bfe;
-    }
-    .numero {
-      font-size: 3.5rem;
-      font-weight: 700;
-      color: #00cec9;
-      margin: 18px 0;
-    }
-    button {
-      background: #7c5cff;
-      color: #ffffff;
-      border: none;
-      border-radius: 75px;
-      padding: 12px 28px;
-      font-size: 1rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: transform 0.2s ease;
-    }
-    button:hover {
-      background: linear-gradient(90deg, #ff0055, #ff7700, #ffee00, #00ff66, #00ccff, #9277ff, #ff0055);
-      background-size: 400% 400%;
-      animation: brilloRGB 3s linear infinite;
-      box-shadow: 0 0 20px rgba(146, 119, 255, 0.8), 0 0 40px rgba(0, 206, 201, 0.5);
-      transform: scale(1.05);
-    }
+<main class="tarjeta">
+  <h1>Contador de clics</h1>
+  <p class="total" id="total"></p>
 
-    @keyframes brilloRGB {
-      0% {
-        background-position: 0% 50%;
-      }
-      50% {
-        background-position: 100% 50%;
-      }
-      100% {
-        background-position: 0% 50%;
-      }
-    }
-  </style>
+  <button id="clic" class="arcoiris">¡Clic!</button>
 
-</head>
-<body>
-  <div class="tarjeta">
-    <h1>Contador LAMez (.py)</h1>
-    <div class="numero" id="contador">0</div>
-    <button type="button" onclick="registrarClic()">Hacer clic</button>
-  </div>
+  <label for="valor">Cada clic vale:</label>
+  <input id="valor" type="number" value="1" step="1">
 
-  <script>
-    async function registrarClic() {
-      const total = await window.pywebview.api.sumar_clic();
-      document.getElementById("contador").textContent = total;
-    }
-  </script>
-</body>
-</html>
-"""
+  <button id="reiniciar" class="reiniciar">Reiniciar</button>
+</main>
+""")
 
-# ==========================================
-# MOTOR .PY CON PYWEBVIEW (SIN SERVIDOR)
-# ==========================================
-match_py = re.search(r"<python>(.*?)</python>", CONTENIDO_LAMEZ, re.DOTALL)
-if not match_py:
-    raise ValueError("No se encontró un bloque <python> en CONTENIDO_LAMEZ.")
+# Desde aquí, Python maneja directamente la página
+from js import document, performance, requestAnimationFrame, sessionStorage
+from pyodide.ffi import create_proxy
 
-codigo_py = match_py.group(1)
-entorno = {}
-exec(codigo_py, entorno)
+DURACION = 0.6  # segundos que tarda en subir hasta el nuevo número
 
-html_limpio = re.sub(r"<cpp>.*?</cpp>", "", CONTENIDO_LAMEZ, flags=re.DOTALL)
-html_limpio = re.sub(r"<python>.*?</python>", "", html_limpio, flags=re.DOTALL).strip()
+total = 0           # valor real
+mostrado = 0        # valor que se ve ahora mismo
+desde = hasta = 0   # animación en curso
+inicio = 0
+animando = False
+decimales = 0
+caja = document.getElementById("total")
 
-api = entorno["ApiLAMez"]()
-webview.create_window("LAMez - Contador", html=html_limpio, js_api=api, width=460, height=360)
-webview.start()
+
+def como_texto(numero):
+    # La coma separa los miles: 100000 -> 100,000
+    if decimales:
+        return f"{numero:,.{decimales}f}"
+    return f"{round(numero):,}"
+
+
+def dibujar(numero):
+    """Cada cifra es una tira 0-9 que se desliza hacia arriba o hacia abajo."""
+    texto = como_texto(numero)
+    actual = "".join("0" if hijo.classList.contains("digito") else hijo.textContent
+                     for hijo in caja.children)
+    molde = "".join("0" if c.isdigit() else c for c in texto)
+    if actual != molde:  # cambió la cantidad de cifras: se rehace la fila
+        caja.innerHTML = "".join(
+            '<span class="digito"><span class="tira">'
+            + "".join(f"<span>{n}</span>" for n in range(10)) + "</span></span>"
+            if c.isdigit() else f'<span class="signo">{c}</span>'
+            for c in texto)
+    for hijo, c in zip(caja.children, texto):
+        if c.isdigit():
+            hijo.firstElementChild.style.transform = f"translateY(-{int(c) * 10}%)"
+
+
+def paso(ahora):
+    global mostrado, animando
+    t = min(1, (ahora - inicio) / 1000 / DURACION)
+    suave = 1 - (1 - t) ** 3  # empieza rápido y frena al final
+    mostrado = desde + (hasta - desde) * suave
+    dibujar(mostrado)
+    if t < 1:
+        requestAnimationFrame(paso_js)
+    else:
+        mostrado = hasta
+        dibujar(mostrado)
+        animando = False
+
+
+paso_js = create_proxy(paso)
+
+
+def animar_hasta(objetivo):
+    global desde, hasta, inicio, animando
+    desde, hasta, inicio = mostrado, objetivo, performance.now()
+    if not animando:
+        animando = True
+        requestAnimationFrame(paso_js)
+
+
+def sumar():
+    global total, decimales
+    try:
+        valor = float(app.value("valor"))
+    except ValueError:
+        valor = 1
+    total = round(total + valor, 2)
+    decimales = 0 if total == int(total) and valor == int(valor) else 2
+    animar_hasta(total)
+    guardar()
+    caja.classList.remove("salto")
+    caja.offsetWidth  # reinicia la animación de "salto"
+    caja.classList.add("salto")
+
+
+def reiniciar():
+    global total, decimales
+    total, decimales = 0, 0
+    animar_hasta(0)
+    guardar()
+
+
+def guardar():
+    # Guarda el total para no perderlo si la ventana se recarga (botón Actualizar)
+    sessionStorage.setItem("total", str(total))
+    sessionStorage.setItem("decimales", str(decimales))
+
+
+# Si la ventana se recargó, recupera el total
+guardado = sessionStorage.getItem("total")
+if isinstance(guardado, str):
+    total = mostrado = float(guardado)
+    decimales = int(sessionStorage.getItem("decimales") or 0)
+
+dibujar(mostrado)
+app.on_click("#clic", sumar)
+app.on_click("#reiniciar", reiniciar)
+app.run()

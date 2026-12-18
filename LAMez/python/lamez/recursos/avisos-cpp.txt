@@ -94,6 +94,6 @@ LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY
 OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
 SUCH DAMAGE.
 
-== libc++ (LLVM) ==
+== libc++, libc++abi y libunwind (LLVM) ==
 Apache License v2.0 with LLVM Exceptions. La excepcion de LLVM permite repartir el codigo
 compilado sin incluir estos avisos; se menciona aqui por claridad. https://llvm.org/LICENSE.txt

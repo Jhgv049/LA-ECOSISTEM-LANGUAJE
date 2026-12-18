@@ -30,7 +30,7 @@
       box.style.cssText =
         "position:fixed;left:12px;right:12px;bottom:12px;max-height:45vh;overflow:auto;margin:0;" +
         "padding:12px 14px;background:#2b0b0b;color:#ffd7d7;border:2px solid #ff5c5c;border-radius:10px;" +
-        "font:13px/1.45 Consolas,monospace;white-space:pre-wrap;z-index:2147483647";
+        "font:13px/1.45 Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;z-index:2147483647";
       document.body.appendChild(box);
     }
     box.textContent += (box.textContent ? "\n\n" : "") + "LAMez - " + title + "\n" + detail;
@@ -130,6 +130,31 @@
     g.fillText(String(t), x, y);
   };
 
+  // ---------- Actualizar: vuelve a leer tus archivos y recarga ----------
+  lamez.reload = function () {
+    var api = window.pywebview && window.pywebview.api;
+    if (!(api && api.recargar)) { location.reload(); return; }
+    api.recargar().then(function (r) {
+      var box = document.getElementById("lamez-error");
+      if (r && r.error) { showError("no se pudo actualizar", r.error); return; }
+      if (box) box.remove();
+      if (r && typeof r.css === "string") {
+        var st = document.getElementById("lamez-css");
+        if (!st) { st = document.createElement("style"); st.id = "lamez-css"; document.head.appendChild(st); }
+        st.textContent = r.css;
+        if (r.js) { try { (0, eval)(r.js); } catch (e) { /* nada */ } }
+      } else {
+        location.reload();
+      }
+    });
+  };
+
+  // Cualquier elemento con data-lamez="reload" actualiza, aunque Python aun no haya cargado
+  document.addEventListener("click", function (ev) {
+    var t = ev.target && ev.target.closest ? ev.target.closest('[data-lamez="reload"]') : null;
+    if (t) { ev.preventDefault(); lamez.reload(); }
+  }, true);
+
   // ---------- Python (Pyodide) ----------
   function runPython(code) {
     if (!pyodide) { pendingPython.push(code); return; }
@@ -172,7 +197,8 @@
       circle: function (a, b, x, y, r, c, d) { lamez.circle(S(a, b), x, y, r, S(c, d)); },
       line: function (a, b, x1, y1, x2, y2, c, d, w) { lamez.line(S(a, b), x1, y1, x2, y2, S(c, d), w); },
       text: function (a, b, x, y, c, d, e, f, size) { lamez.text(S(a, b), x, y, S(c, d), S(e, f), size); },
-      python: function (a, b) { runPython(S(a, b)); }
+      python: function (a, b) { runPython(S(a, b)); },
+      reload: function () { lamez.reload(); }
     };
   }
 
@@ -294,9 +320,18 @@
     }
     if (!cfg.python) return;
     var base = cfg.pyodide.replace(/\/?$/, "/");
+    var aviso = document.createElement("div");
+    aviso.id = "lamez-cargando";
+    aviso.textContent = "Cargando Python...";
+    aviso.style.cssText = "position:fixed;left:10px;bottom:10px;padding:5px 10px;border-radius:8px;" +
+      "background:rgba(0,0,0,.65);color:#fff;font:12px system-ui,sans-serif;z-index:2147483646";
+    document.body.appendChild(aviso);
+    function quitarAviso() { if (aviso.parentNode) aviso.parentNode.removeChild(aviso); }
     loadScript(base + "pyodide.js")
       .then(function () {
-        return window.loadPyodide({ indexURL: base, stdout: log, stderr: log });
+        // Python viene incluido; solo los paquetes extra (numpy, pandas...) se descargan si los usas
+        return window.loadPyodide({ indexURL: base, packageBaseUrl: cfg.paquetes || undefined,
+                                    stdout: log, stderr: log });
       })
       .then(function (py) {
         py.FS.mkdirTree("/home/pyodide/lamez_app");
@@ -307,15 +342,21 @@
         py.runPython("import sys; sys.path.insert(0, '/home/pyodide/lamez_app')");
         pyodide = py;
         py.runPython("from lamez import app, cpp, App");
-        return py.runPythonAsync(cfg.python, { filename: cfg.name || "programa.py" });
+        return py.loadPackagesFromImports(cfg.python).catch(function (e) {
+          log("LAMez: no se pudo cargar un paquete de Python (" + (e && e.message || e) + ")");
+        }).then(function () {
+          return py.runPythonAsync(cfg.python, { filename: cfg.name || "programa.py" });
+        });
       })
       .then(function () {
+        quitarAviso();
         var queued = pendingPython; pendingPython = [];
         queued.forEach(runPython);
       })
       .catch(function (e) {
+        quitarAviso();
         var msg = String(e && e.message || e);
-        if (/No se pudo cargar/.test(msg)) msg += "\nPython necesita internet la primera vez (se descarga Pyodide).";
+        if (/fetch|No se pudo cargar/i.test(msg)) msg += "\nNo se pudo cargar Python (Pyodide). Si es una pagina web, revisa tu internet.";
         showError("error de Python", msg);
       });
   };

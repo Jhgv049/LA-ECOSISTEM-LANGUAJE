@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Excepciones en C++ - LAMez UI</title>
+  <meta name="lamez-window" content="460x360">
+  <style>
+    body { font-family: system-ui, sans-serif; text-align: center; padding-top: 30px; }
+    input { width: 140px; padding: 8px; border-radius: 8px; border: 1px solid #bbb; font-size: 16px; }
+    button { padding: 8px 20px; border: 0; border-radius: 8px; background: #7b4dff; color: white; }
+    #resultado { font-size: 20px; font-weight: 600; min-height: 1.4em; }
+  </style>
+</head>
+<body>
+  <h1>Convertir texto a número</h1>
+  <input id="texto" value="123">
+  <button id="convertir">Convertir</button>
+  <p id="resultado"></p>
+
+  <!-- C++: std::stoi lanza una excepción si el texto no es un número; aquí se captura -->
+  <script type="lamez/cpp">
+    #include <stdexcept>
+    #include <string>
+
+    LAMEZ_EXPORT int convertir(const char* texto) {
+        try {
+            int n = std::stoi(texto);
+            lamez::set_text("#resultado", "Número: " + std::to_string(n));
+            return 1;
+        } catch (const std::invalid_argument&) {
+            lamez::set_text("#resultado", "Eso no es un número");
+        } catch (const std::out_of_range&) {
+            lamez::set_text("#resultado", "Número demasiado grande");
+        }
+        return 0;
+    }
+  </script>
+
+  <!-- Python: lee el campo y llama a C++ -->
+  <script type="lamez/python">
+    app.on_click("#convertir", lambda: cpp.convertir(app.value("texto")))
+  </script>
+</body>
+</html>

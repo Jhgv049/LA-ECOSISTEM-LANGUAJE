@@ -3,7 +3,9 @@ import argparse
 import sys
 from pathlib import Path
 
-from .build import LamezError, construir, preparar_pyodide
+import shutil
+
+from .build import PYODIDE_CDN, PYODIDE_INCLUIDO, LamezError, Modo, construir, preparar_pyodide
 
 PLANTILLAS = {
     ".html": '''<!doctype html>
@@ -112,11 +114,16 @@ def main(argv=None):
     sub = p.add_subparsers(dest="orden", required=True)
     r = sub.add_parser("run", help="abre el programa en una ventana")
     r.add_argument("archivo")
-    r.add_argument("--pyodide", help="carpeta o URL de Pyodide (para usar Python sin internet)")
+    r.add_argument("--pyodide", help="otra carpeta o URL de Pyodide (normalmente no hace falta)")
+    r.add_argument("--sin-vivo", action="store_true", help="no actualizar solo al guardar tus archivos")
     w = sub.add_parser("web", help="crea una pagina .html para el navegador")
     w.add_argument("archivo")
     w.add_argument("-o", "--salida", help="archivo de salida (por defecto: nombre-web.html)")
-    w.add_argument("--pyodide", help="carpeta o URL de Pyodide (para usar Python sin internet)")
+    w.add_argument("--pyodide", help="carpeta o URL de Pyodide")
+    w.add_argument("--sin-internet", action="store_true",
+                   help="crea una carpeta con la pagina y Python incluido (para subir a un servidor o GitHub Pages)")
+    s_ = sub.add_parser("servir", help="abre en el navegador una carpeta creada con web --sin-internet")
+    s_.add_argument("carpeta")
     n = sub.add_parser("nuevo", help="crea un archivo de ejemplo (.html, .py o .cpp)")
     n.add_argument("archivo")
     a = p.parse_args(argv)
@@ -124,15 +131,44 @@ def main(argv=None):
     try:
         if a.orden == "run":
             from .ventana import abrir
-            return abrir(a.archivo, a.pyodide)
+            return abrir(a.archivo, a.pyodide, live=not a.sin_vivo)
         if a.orden == "web":
             origen = Path(a.archivo)
+            if a.sin_internet:
+                carpeta = Path(a.salida) if a.salida else origen.with_name(origen.stem + "-web")
+                carpeta.mkdir(parents=True, exist_ok=True)
+                shutil.copytree(Path(a.pyodide) if a.pyodide else PYODIDE_INCLUIDO, carpeta / "pyodide",
+                                dirs_exist_ok=True)
+                _, html = construir(origen, "pyodide/", modo=Modo(incrustar=True))
+                (carpeta / "index.html").write_text(html, encoding="utf-8")
+                print(f"Carpeta creada: {carpeta}  (index.html + Python incluido)")
+                print("Subela entera a un servidor o a GitHub Pages, o pruebala con:")
+                print(f"    python -m lamez servir {carpeta}")
+                return 0
             salida = Path(a.salida) if a.salida else origen.with_name(origen.stem + "-web.html")
-            url = preparar_pyodide(a.pyodide, salida.resolve().parent)
-            _, html = construir(origen, url)
+            url = preparar_pyodide(a.pyodide, salida.resolve().parent) if a.pyodide else PYODIDE_CDN
+            _, html = construir(origen, url, modo=Modo(incrustar=True))
             salida.write_text(html, encoding="utf-8")
             print(f"Pagina creada: {salida}")
             print("Abrela con doble clic, o subela a internet (por ejemplo, GitHub Pages).")
+            print("Si usa Python, al abrirla lo descarga de internet. Sin internet: usa --sin-internet.")
+            return 0
+        if a.orden == "servir":
+            import functools
+            import http.server
+            import mimetypes
+            import webbrowser
+            mimetypes.add_type("application/wasm", ".wasm")
+            mimetypes.add_type("text/javascript", ".mjs")
+            manejador = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(Path(a.carpeta)))
+            srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), manejador)
+            url = f"http://127.0.0.1:{srv.server_address[1]}/"
+            print(f"Sirviendo {a.carpeta} en {url}  (Ctrl+C para terminar)")
+            webbrowser.open(url)
+            try:
+                srv.serve_forever()
+            except KeyboardInterrupt:
+                pass
             return 0
         if a.orden == "nuevo":
             destino = Path(a.archivo)
