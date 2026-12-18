@@ -73,3 +73,9 @@ cpp\build\_deps despues de compilar. Copiala aqui si repartes un .exe.
 pythonnet, proxy_tools, bottle, typing_extensions. pip las instala solas.
 Solo hay que copiar sus licencias si las metes dentro de un .exe
 (por ejemplo con PyInstaller).
+
+
+LAStyle UI - https://github.com/Jhgv049/LA-ECOSISTEM-LANGUAJE
+------------------------------------------------------------
+LAHtml usa la parte de CSS de LAStyle UI (lastyle/css.py y lastyle_css.hpp). Mismo autor
+(Jhgv049), licencia MIT.

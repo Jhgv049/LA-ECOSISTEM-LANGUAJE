@@ -1,4 +1,4 @@
-# LAHtml 0.1
+# LAHtml 0.1.1
 
 HTML y CSS de verdad para programas en Python y C++. Escribes la pantalla en un archivo
 `.lahtml` (HTML normal), el estilo en un `.lastyle` (CSS normal, LAStyle viene incluido)
@@ -7,8 +7,9 @@ y el codigo responde a los clics y lee lo que escribe el usuario.
 Para principiantes: abre MANUAL.html con doble clic (se ve en el navegador).
 
 ## Python
-Instalar LAHtml (instala pywebview solo):
-    python -m pip install dist\lahtml-0.1.0-py3-none-any.whl
+Instalar (primero LAStyle UI, porque LAHtml usa su parte de CSS):
+    python -m pip install ..\LAStyle\dist\lastyle-0.1.4-py3-none-any.whl
+    python -m pip install dist\lahtml-0.1.1-py3-none-any.whl
 Probar el ejemplo:
     python ejemplos\ejemplo.py
 
@@ -16,8 +17,7 @@ Probar el ejemplo:
 from lahtml import App
 
 app = App("Mi app", 500, 400)
-app.load("pagina.lahtml")
-app.style_file("estilo.lastyle")
+app.load("pagina.lahtml")   # dentro: <link rel="stylesheet" href="estilo.lastyle">
 app.on_click("#saludar", lambda: app.set_text("#saludo", "Hola " + app.value("nombre")))
 app.run()
 ```
@@ -40,6 +40,11 @@ app.run()
 Creado por Jhgv049. LAHtml usa la licencia MIT (archivo LICENSE). Las piezas de terceros y sus
 licencias estan en LICENCIAS-TERCEROS.txt.
 
+## Novedades de la 0.1.1
+- `<link rel="stylesheet" href="estilo.lastyle">` funciona dentro del HTML.
+- Las imagenes con rutas relativas funcionan tambien con `html()`.
+- Usa la parte de CSS de LAStyle UI: recarga en vivo, archivos grandes, prefijos `-webkit-`.
+Detalles en CAMBIOS.md.
+
 ## Limites
-- Con html() (HTML escrito en el codigo) las imagenes con ruta relativa no cargan; usa load().
-- Los archivos .lastyle se cargan con style_file(), no con <link>.
+- La recarga en vivo aplica tus `.lastyle` e imagenes; si cambias el codigo, vuelve a abrir el programa.

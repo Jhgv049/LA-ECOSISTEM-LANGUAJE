@@ -3,11 +3,13 @@
 <head>
   <meta charset="utf-8">
   <title>LAHtml</title>
+  <link rel="stylesheet" href="estilo.lastyle">
 </head>
 <body>
   <main class="tarjeta">
+    <img src="estrella.svg" alt="" class="logo">
     <h1>Hola desde LAHtml</h1>
-    <p>Esta pantalla es HTML normal y el estilo viene de un archivo .lastyle.</p>
+    <p>Esta pantalla es HTML normal y el estilo viene de un .lastyle enlazado con &lt;link&gt;.</p>
 
     <label for="nombre">¿Cómo te llamas?</label>
     <input id="nombre" placeholder="Escribe tu nombre">

@@ -37,7 +37,7 @@
 <body>
 <header>
   <h1>LAHtml</h1>
-  <p>Manual de instrucciones: HTML y CSS de verdad para programas en Python y C++</p>
+  <p>Manual de instrucciones: HTML y CSS de verdad para programas en Python y C++ · versión 0.1.1</p>
 </header>
 <div class="contenedor">
 <nav>
@@ -125,8 +125,11 @@
 <section id="instalar">
   <h2>4. Instalar LAHtml</h2>
   <p>En una terminal, ve a la carpeta de LAHtml e instala el paquete:</p>
+  <p>LAHtml usa la parte de CSS de LAStyle UI, así que <strong>primero se instala LAStyle UI</strong>:</p>
   <pre><code>cd C:\Claude\LAHtml
-python -m pip install dist\lahtml-0.1.0-py3-none-any.whl</code></pre>
+python -m pip install ..\LAStyle\dist\lastyle-0.1.4-py3-none-any.whl
+python -m pip install dist\lahtml-0.1.1-py3-none-any.whl</code></pre>
+  <p>Cuando actualices LAStyle UI, LAHtml recibe sus mejoras de CSS sin hacer nada más.</p>
   <p>Esto instala LAHtml (con LAStyle incluido) y descarga solo <strong>pywebview</strong>, la pieza que abre las ventanas.</p>
   <div class="ok">Sabrás que funcionó si al final aparece <code>Successfully installed ... lahtml-0.1.0 ...</code>.</div>
   <p>Para ver el ejemplo incluido:</p>
@@ -182,6 +185,8 @@ python mi_app.py</code></pre>
     <tr><td><code>app.html("&lt;h1&gt;Hola&lt;/h1&gt;")</code></td><td>Usa HTML escrito directamente en el código.</td></tr>
     <tr><td><code>app.style_file("estilo.lastyle")</code></td><td>Carga CSS de un archivo <code>.lastyle</code> o <code>.css</code>.</td></tr>
     <tr><td><code>app.style("h1 { color: red; }")</code></td><td>Añade CSS escrito en el código.</td></tr>
+    <tr><td><code>&lt;link rel="stylesheet" href="estilo.lastyle"&gt;</code></td><td><strong>Nuevo en 0.1.1:</strong> enlaza un <code>.lastyle</code> directamente en el HTML.</td></tr>
+    <tr><td><code>app.normalize()</code></td><td><strong>Nuevo:</strong> CSS base para que botones y campos se vean igual en todos los sistemas.</td></tr>
     <tr><td><code>app.run()</code></td><td>Abre la ventana. Va siempre al final.</td></tr>
   </table>
   <h3>Responder a lo que hace el usuario</h3>
@@ -309,12 +314,11 @@ int main() {
 </section>
 
 <section id="limites">
-  <h2>12. Límites de esta versión (0.1)</h2>
+  <h2>12. Límites de esta versión (0.1.1)</h2>
   <ul>
-    <li>Con <code>app.html(...)</code> las imágenes con ruta relativa no cargan. Usa <code>app.load(...)</code> con un archivo.</li>
-    <li>Los <code>.lastyle</code> se cargan con <code>style_file()</code>. Dentro del HTML, con <code>&lt;link&gt;</code>, usa archivos <code>.css</code>.</li>
-    <li>En C++, mientras la ventana está abierta, aparece un archivo oculto <code>.lahtml-...html</code> junto a tu <code>.lahtml</code>. Se borra solo al cerrar.</li>
-    <li>En Mac y Linux el motor es otro (WebKit), y alguna propiedad muy nueva podría verse distinta.</li>
+    <li>Las imágenes y archivos con rutas relativas se buscan junto a tu programa (Python) o en la carpeta actual (C++; cámbiala con <code>app.set_base("carpeta")</code>). Con <code>load()</code>, junto al archivo <code>.lahtml</code>.</li>
+    <li>La recarga en vivo aplica tus <code>.lastyle</code> e imágenes al guardar. Si cambias el código, vuelve a abrir el programa.</li>
+    <li>En C++ en Mac y Linux el motor es WebKit, y alguna propiedad muy nueva podría verse distinta (LAStyle UI añade los prefijos <code>-webkit-</code>).</li>
   </ul>
 </section>
 

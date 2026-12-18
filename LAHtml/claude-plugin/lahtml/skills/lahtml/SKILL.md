@@ -24,6 +24,8 @@ description: LAHtml. Usar al crear o editar archivos .lahtml o .lastyle, o progr
 - Compilar con `cpp/CMakeLists.txt` (descarga webview 0.12.0). En MSVC usa `/utf-8`.
 
 ## Notas
-- Con `load()`, imagenes, CSS y JS con rutas relativas al archivo funcionan; con `html()` no.
-- Para .lastyle usa `style_file()`, no `<link>`.
+- Rutas relativas (imagenes, .lastyle con `<link rel="stylesheet" href="x.lastyle">`) funcionan con
+  `load()` (junto al archivo) y con `html()` (junto al programa; C++: carpeta actual o `app.set_base`).
+- Usa la parte de CSS de LAStyle UI (instalar `lastyle` >= 0.1.4 antes): recarga en vivo de .lastyle e
+  imagenes, prefijos -webkit-, `app.normalize()`. C++: incluye `lastyle_css.hpp` (CMake lo busca en ../../LAStyle).
 - Soporte de CSS/HTML: WebView2 en Windows, WebKit en macOS y Linux.

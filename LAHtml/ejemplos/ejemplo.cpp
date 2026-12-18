@@ -6,7 +6,6 @@
 int main() {
     lahtml::App app("LAHtml en C++", 520, 620);
     app.load("pagina.lahtml");
-    app.style_file("estilo.lastyle");
     int clics = 0;
 
     app.on_click("#saludar", [&] {

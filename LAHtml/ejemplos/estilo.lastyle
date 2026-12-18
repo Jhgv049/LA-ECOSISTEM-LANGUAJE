@@ -48,3 +48,6 @@ button.secundario { background: #2c5364; }
 
 .saludo { min-height: 1.4em; font-size: 18px; font-weight: 600; color: var(--acento); }
 .saludo.vacio { color: #b00020; }
+
+/* Imagen del logo (nuevo en 0.1.1: imagenes con rutas relativas) */
+.logo { display: block; width: 64px; height: 64px; margin: 0 auto 8px; }

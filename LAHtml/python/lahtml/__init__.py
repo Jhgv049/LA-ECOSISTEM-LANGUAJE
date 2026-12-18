@@ -1,13 +1,24 @@
 """LAHtml: HTML y CSS (LAStyle incluido) para programas en Python (usa el motor web del sistema)."""
 import json
-import mimetypes
+import os
+import sys
+import time
 from pathlib import Path
 
+__version__ = "0.1.1"
 __all__ = ["App"]
 
-# Para que el servidor interno entregue .lahtml como HTML y .lastyle como CSS
-mimetypes.add_type("text/html", ".lahtml")
-mimetypes.add_type("text/css", ".lastyle")
+try:
+    from lastyle import css as _css  # la parte de CSS de LAStyle UI (se actualiza con LAStyle UI)
+except ImportError:  # pragma: no cover
+    raise SystemExit("LAHtml necesita LAStyle UI 0.1.4 o mas nueva: python -m pip install lastyle")
+
+
+def _carpeta_base():
+    principal = sys.modules.get("__main__")
+    archivo = getattr(principal, "__file__", None)
+    return Path(archivo).resolve().parent if archivo else Path.cwd()
+
 
 _SCRIPT = r"""
 (function () {
@@ -35,6 +46,7 @@ _SCRIPT = r"""
     var poner = function () {
       var st = document.createElement('style');
       st.setAttribute('data-lahtml', '');
+      st.id = 'lahtml-css';
       st.textContent = css;
       (document.head || document.documentElement).appendChild(st);
     };
@@ -73,8 +85,12 @@ class App:
     def __init__(self, title="LAHtml", width=800, height=600):
         self.title, self.width, self.height = title, width, height
         self._path, self._code = None, ""
+        self.base = _carpeta_base()  # donde se buscan las imagenes y archivos de html()
+        self.live = True  # recarga en vivo de tus .lastyle e imagenes
+        self._estilos = []  # (archivo o None, css, carpeta)
+        self._vigilar = set()
+        self._enlazados = set()
         self._handlers, self._pending, self._values = [], [], {}
-        self._styles = []
         self._window, self._ready = None, False
 
     # --- Contenido -------------------------------------------------------
@@ -86,20 +102,40 @@ class App:
         self._path, self._code = p, ""
 
     def html(self, code):
-        """Usa HTML escrito directamente en el codigo."""
+        """Usa HTML escrito directamente en el codigo. Las imagenes y archivos con rutas
+        relativas se buscan junto a tu programa (o en app.base)."""
         self._path, self._code = None, str(code)
 
     # --- CSS (LAStyle incluido) ------------------------------------------
     def style(self, css):
-        """Agrega CSS tal cual, sin traducirlo."""
-        self._styles.append(str(css))
+        """Agrega CSS tal cual (con los prefijos -webkit- que hagan falta)."""
+        self._estilos.append((None, str(css), self.base))
 
     def style_file(self, path):
-        """Carga un archivo .lastyle o .css."""
+        """Carga un archivo .lastyle o .css. Sus url() se buscan junto a ese archivo.
+        Tambien puedes enlazarlo en el HTML: <link rel="stylesheet" href="estilo.lastyle">"""
         p = Path(path)
-        if not p.is_file() and self._path is not None:
-            p = self._path.parent / path
-        self.style(p.read_text(encoding="utf-8-sig"))
+        if not p.is_file():
+            p = (self._path.parent if self._path is not None else self.base) / path
+        p = p.resolve()
+        _css.leer(p)  # avisa ya si no existe
+        self._estilos.append((p, None, p.parent))
+
+    def normalize(self):
+        """CSS base opcional para que botones, campos y textos se vean igual en todos los sistemas."""
+        self._estilos.insert(0, (None, _css.NORMALIZAR, self.base))
+
+    def _css(self):
+        partes = []
+        for archivo, texto, carpeta in self._estilos:
+            if archivo is not None:
+                try:
+                    partes.append(_css.css_de_archivo(archivo, self._vigilar))
+                except OSError:
+                    pass
+            else:
+                partes.append(_css.procesar_css(texto, carpeta, self._vigilar))
+        return "\n".join(partes)
 
     # --- Eventos ---------------------------------------------------------
     def on(self, selector, event, function):
@@ -148,10 +184,20 @@ class App:
     def script(self):
         handlers = json.dumps([[s, e] for s, e, _ in self._handlers])
         return (_SCRIPT.replace("__HANDLERS__", handlers)
-                .replace("__STYLES__", json.dumps("\n".join(self._styles)))
+                .replace("__STYLES__", '""')  # el CSS ya va dentro de la pagina
                 .replace("__SEND__", "window.pywebview.api.event"))
 
     # --- Ventana ---------------------------------------------------------
+    def _cambios(self, cambiados):
+        if not (self._window and self._ready):
+            return
+        js = _css.js_actualizar_enlaces(self._enlazados, self._vigilar)
+        js += ("(function(){var s=document.getElementById('lahtml-css');if(s)s.textContent="
+               + json.dumps(self._css()) + ";})();")
+        js += _css.js_refrescar_archivos(cambiados)
+        self._window.evaluate_js(js)
+        print("LAHtml: actualizado (" + ", ".join(Path(r).name for r in cambiados) + ")", flush=True)
+
     def _loaded(self):
         self._window.evaluate_js(self.script())
         pending, self._pending = self._pending, []
@@ -165,11 +211,40 @@ class App:
         except ImportError:
             raise SystemExit("Falta el motor de ventanas. Instala con: python -m pip install pywebview")
         if self._path is not None:
-            content = {"url": str(self._path)}
+            documento, carpeta = self._path.read_text(encoding="utf-8-sig"), self._path.parent
         else:
-            content = {"html": self._code}
+            documento, carpeta = self._code, self.base
+        temporal = Path.home() / ".lahtml" / "ventanas"
+        temporal.mkdir(parents=True, exist_ok=True)
+        for vieja in temporal.glob("ventana-*.html"):  # restos de ventanas cerradas a la fuerza
+            try:
+                if time.time() - vieja.stat().st_mtime > 86400:
+                    vieja.unlink()
+            except OSError:
+                pass
+        pagina = temporal / f"ventana-{os.getpid()}.html"
+        documento = _css.incluir_enlaces(documento, carpeta, self._vigilar)
+        estilo = f'<style id="lahtml-css">\n{_css.para_style(self._css())}\n</style>'
+        cierre = documento.lower().find("</head>")
+        documento = documento[:cierre] + estilo + documento[cierre:] if cierre >= 0 else estilo + documento
+        documento = _css.con_base(documento, carpeta)
+        self._enlazados = _css.enlaces_incluidos(documento)
+        self._vigilar |= _css.archivos_en_html(documento, carpeta)
+        pagina.write_text(documento, encoding="utf-8")
         self._window = webview.create_window(
-            self.title, js_api=_Api(self), width=self.width, height=self.height, **content)
+            self.title, url=pagina.as_uri(), js_api=_Api(self), width=self.width, height=self.height)
         self._window.events.loaded += self._loaded
-        webview.start(http_server=self._path is not None)
-        self._window, self._ready = None, False
+        vigilante = _css.Vigilante(lambda: self._vigilar, self._cambios) if self.live else None
+        try:
+            if vigilante:
+                webview.start(vigilante.bucle)
+            else:
+                webview.start()
+        finally:
+            if vigilante:
+                vigilante.detener()
+            self._window, self._ready = None, False
+            try:
+                pagina.unlink()
+            except OSError:
+                pass

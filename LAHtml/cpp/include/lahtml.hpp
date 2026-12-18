@@ -9,7 +9,15 @@
 #include <stdexcept>
 #include <string>
 #include <system_error>
+#include <atomic>
+#include <cstdint>
+#include <mutex>
+#include <regex>
+#include <chrono>
+#include <set>
+#include <thread>
 #include <vector>
+#include "lastyle_css.hpp"  // la parte de CSS de LAStyle UI (se actualiza con LAStyle UI)
 #ifndef LAHTML_NO_WINDOW
 #include "webview/webview.h"
 #endif
@@ -183,7 +191,7 @@ inline std::string replace(std::string s, const std::string& from, const std::st
 class App {
 public:
     explicit App(std::string title = "LAHtml", int width = 800, int height = 600)
-        : title_(std::move(title)), width_(width), height_(height) {}
+        : title_(std::move(title)), width_(width), height_(height), base_(std::filesystem::current_path()) {}
     App(const App&) = delete;
     App& operator=(const App&) = delete;
 
@@ -195,14 +203,63 @@ public:
         path_ = p;
         code_.clear();
     }
+    // HTML escrito en el codigo. Las imagenes y archivos con rutas relativas se buscan en la
+    // carpeta actual (o la que pongas con set_base).
     void html(const std::string& code) { path_.clear(); code_ = code; }
+    void set_base(const std::string& folder) { base_ = std::filesystem::absolute(std::filesystem::u8path(folder)); }
 
-    // --- CSS (LAStyle incluido) ---
-    void style(const std::string& css) { css_ += css + "\n"; }
+    // --- CSS (LAStyle UI incluido) ---
+    // Tambien puedes enlazar un .lastyle en el HTML: <link rel="stylesheet" href="estilo.lastyle">
+    void style(const std::string& css) { styles_.push_back({"", css}); }
     void style_file(const std::string& path) {
         std::filesystem::path p = std::filesystem::u8path(path);
-        if (!std::filesystem::is_regular_file(p) && !path_.empty()) p = path_.parent_path() / p;
-        style(detail::read_file(p));
+        if (!std::filesystem::is_regular_file(p)) p = (path_.empty() ? base_ : path_.parent_path()) / p;
+        p = std::filesystem::absolute(p);
+        detail::read_file(p);  // avisa ya si no existe
+        styles_.push_back({p, ""});
+    }
+    // CSS base opcional para que botones, campos y textos se vean igual en todos los sistemas.
+    void normalize() { styles_.insert(styles_.begin(), {"", lastyle::css::normalize_css()}); }
+    // Recarga en vivo de tus .lastyle e imagenes (activada por defecto).
+    void set_live(bool on) { live_ = on; }
+
+    std::string css() {
+        std::string all;
+        for (const auto& st : styles_) {
+            if (st.file.empty()) {
+                all += lastyle::css::process_css(st.css, base_, &watch_) + "\n";
+                continue;
+            }
+            watch_.insert(st.file);
+            std::string text;
+            try {
+                text = detail::read_file(st.file);
+            } catch (const std::exception&) {
+                continue;
+            }
+            if (text.rfind("\xEF\xBB\xBF", 0) == 0) text.erase(0, 3);
+            all += lastyle::css::process_css(text, st.file.parent_path(), &watch_) + "\n";
+        }
+        for (size_t q = all.find("</"); q != std::string::npos; q = all.find("</", q + 3)) all.replace(q, 2, "<\\/");
+        return all;
+    }
+
+    // La pagina completa, ya preparada (enlaces .lastyle incluidos, CSS y rutas de tu carpeta).
+    std::string page() {
+        std::filesystem::path folder = path_.empty() ? base_ : path_.parent_path();
+        std::string doc = path_.empty() ? code_ : detail::read_file(path_);
+        doc = lastyle::css::include_links(doc, folder, &watch_);
+        std::string style = "<style id=\"lahtml-css\">\n" + css() + "\n</style>";
+        std::string low = doc;
+        for (auto& c : low) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+        size_t head = low.find("</head>");
+        doc = head == std::string::npos ? style + doc : doc.substr(0, head) + style + doc.substr(head);
+        links_.clear();
+        static const std::regex mark(R"re(<style data-lastyle="([^"]+)")re");
+        for (auto it = std::sregex_iterator(doc.begin(), doc.end(), mark); it != std::sregex_iterator(); ++it)
+            links_.insert(std::filesystem::u8path(unescape((*it)[1].str())));
+        for (const auto& f : lastyle::css::files_in_html(doc, folder)) watch_.insert(f);
+        return lastyle::css::with_base(doc, folder);
     }
 
     // --- Eventos ---
@@ -233,7 +290,7 @@ public:
         }
         handlers += "]";
         std::string s = detail::script_template();
-        s = detail::replace(s, "__STYLES__", detail::js_string(css_));
+        s = detail::replace(s, "__STYLES__", "\"\"");  // el CSS ya va dentro de la pagina
         s = detail::replace(s, "__HANDLERS__", handlers);
         s = detail::replace(s, "__SEND__", "window.__lahtml_event");
         std::string pending;
@@ -262,29 +319,46 @@ public:
             return "";
         });
         w.init(script());
-        std::filesystem::path temp;
-        if (!path_.empty()) {
-            std::filesystem::path target = path_;
-            std::string ext = path_.extension().u8string();
-            for (auto& c : ext) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
-            if (ext != ".html" && ext != ".htm") {
-                // El motor solo reconoce .html: se usa una copia temporal junto al original.
-                temp = path_.parent_path() / std::filesystem::u8path(".lahtml-" + path_.stem().u8string() + ".html");
-                std::filesystem::copy_file(path_, temp, std::filesystem::copy_options::overwrite_existing);
-                target = temp;
-            }
-            w.navigate(detail::file_url(target));
-        } else {
-            w.set_html(code_);
+        // La pagina se guarda en un archivo temporal: asi las rutas relativas de tu carpeta funcionan.
+        std::filesystem::path temp = std::filesystem::temp_directory_path() /
+                                     ("lahtml-" + std::to_string(reinterpret_cast<std::uintptr_t>(this)) + ".html");
+        {
+            std::ofstream out(temp, std::ios::binary);
+            out << page();
         }
+        w.navigate(lastyle::css::file_url(temp));
         window_ = &w;
         pending_.clear();
-        w.run();
-        window_ = nullptr;
-        if (!temp.empty()) {
-            std::error_code ec;
-            std::filesystem::remove(temp, ec);
+        std::atomic<bool> open{true};
+        std::thread watcher;
+        if (live_) {
+            watcher = std::thread([this, &w, &open] {
+                auto before = lastyle::css::dates(watch_copy());
+                while (open) {
+                    std::this_thread::sleep_for(std::chrono::milliseconds(400));
+                    auto now = lastyle::css::dates(watch_copy());
+                    if (now == before) continue;
+                    std::set<std::filesystem::path> changed;
+                    for (const auto& kv : now)
+                        if (before.find(kv.first) == before.end() || before[kv.first] != kv.second) changed.insert(kv.first);
+                    before = now;
+                    w.dispatch([this, changed] {
+                        std::lock_guard<std::recursive_mutex> lock(mutex_);
+                        std::string js = lastyle::css::js_update_links(links_, &watch_);
+                        js += "(function(){var s=document.getElementById('lahtml-css');if(s)s.textContent=" +
+                              detail::js_string(css()) + ";})();";
+                        js += lastyle::css::js_refresh_files(changed);
+                        if (window_) window_->eval(js);
+                    });
+                }
+            });
         }
+        w.run();
+        open = false;
+        if (watcher.joinable()) watcher.join();
+        window_ = nullptr;
+        std::error_code ec;
+        std::filesystem::remove(temp, ec);
     }
 #endif
 
@@ -304,8 +378,29 @@ private:
         pending_.push_back(js);
     }
 
-    std::string title_, code_, css_;
+    struct Style {
+        std::filesystem::path file;
+        std::string css;
+    };
+    static std::string unescape(std::string s) {
+        const std::pair<const char*, const char*> r[] = {{"&quot;", "\""}, {"&lt;", "<"}, {"&gt;", ">"}, {"&amp;", "&"}};
+        for (const auto& kv : r)
+            for (size_t p = s.find(kv.first); p != std::string::npos; p = s.find(kv.first, p + 1))
+                s.replace(p, std::string(kv.first).size(), kv.second);
+        return s;
+    }
+    std::set<std::filesystem::path> watch_copy() {
+        std::lock_guard<std::recursive_mutex> lock(mutex_);
+        return watch_;
+    }
+
+    std::string title_, code_;
     int width_, height_;
+    std::filesystem::path base_;
+    bool live_ = true;
+    std::vector<Style> styles_;
+    std::set<std::filesystem::path> watch_, links_;
+    std::recursive_mutex mutex_;
     std::filesystem::path path_;
     std::vector<Handler> handlers_;
     std::vector<std::string> pending_;
